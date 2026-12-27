@@ -1,0 +1,11 @@
+# Canlı ortamda web ve API yalnızca 127.0.0.1 dinler; dışarıya bu ters vekil açılır.
+# Caddy, istemcinin gönderdiği X-Forwarded-For değerini atıp gerçek adresi yazar.
+# Bu olmadan IP'ye bağlı istek sınırları sahte başlıkla aşılabilir.
+ornek-alanadi.com {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
