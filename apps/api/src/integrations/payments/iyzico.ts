@@ -3,7 +3,8 @@ import { type CheckoutResult, type PaymentProvider, ProviderRejected } from "./t
 
 /**
  * iyzico pazaryeri. İstek biçimi ve imza, iyzico'nun resmî iyzipay-node 2.0.72 kütüphanesinden alındı.
- * Sandbox hesabıyla henüz denenmedi.
+ * İmza, ödeme formu, onay, iade, alt üye ve webhook biçimi docs.iyzico.com ile karşılaştırıldı (27 Aralık 2026).
+ * Aktarım raporu ucu (paidOut) yalnızca kütüphanede var, belgelerde bulunamadı. Sandbox hesabıyla henüz denenmedi.
  */
 export function iyzicoProvider(config: { apiKey: string; secretKey: string; baseUrl: string }, send: typeof fetch = fetch): PaymentProvider {
   const lira = (kurus: number) => (kurus / 100).toFixed(2);

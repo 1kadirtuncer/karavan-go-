@@ -40,7 +40,8 @@ mesaj yokken gönderilir.
 
 `PAYMENT_DRIVER=test` (varsayılan) para hareketi yapmaz; ödeme adımı `/odeme-deneme/…` sayfasında tamamlanır.
 iyzico sandbox için `.env` içinde `PAYMENT_DRIVER=iyzico`, `IYZICO_API_KEY` ve `IYZICO_SECRET_KEY` doldurulur
-(pazaryeri özelliği açık hesap gerekir). Sahiplerin ödeme hesabını sürücü değiştikten sonra yeniden kaydetmesi gerekir.
+(pazaryeri özelliği açık hesap gerekir). iyzico panelinde bildirim adresi `…/api/v1/webhooks/iyzico` yapılır;
+iyzico dönüş adresinde geçerli SSL sertifikası istediğinden `WEB_URL` HTTPS olmalıdır. Sahiplerin ödeme hesabını sürücü değiştikten sonra yeniden kaydetmesi gerekir.
 `WEB_URL` iyzico'nun yönlendireceği adrestir.
 
 Süre aşımı, teslimden 24 saat sonraki onay, iade denemeleri ve aktarım takibi API içinde dakikada bir çalışır.
