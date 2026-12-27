@@ -222,6 +222,8 @@ export interface ListingDetail extends ListingCard {
   photos: { id: string; url: string; isCover: boolean }[];
   owner: { id: string; name: string; verified: boolean };
   favorite: boolean;
+  /** Bakan kişinin bu ilan için sahiple açtığı sohbet */
+  conversationId: string | null;
 }
 
 export interface Quote {

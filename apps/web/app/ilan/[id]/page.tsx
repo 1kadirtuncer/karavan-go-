@@ -7,10 +7,12 @@ import {
   TRANSMISSIONS,
   VEHICLE_TYPES,
 } from "@karavan/shared";
+import Link from "next/link";
 import { Action } from "@/components/action";
 import { Calendar } from "@/components/calendar";
 import { get } from "@/lib/server-api";
 import { getMe } from "@/lib/session";
+import { ContactForm } from "./contact-form";
 import { QuoteBox } from "./quote-box";
 
 export default async function Page({ params, searchParams }: PageProps<"/ilan/[id]">) {
@@ -96,8 +98,26 @@ export default async function Page({ params, searchParams }: PageProps<"/ilan/[i
             <QuoteBox id={listing.id} from={[from].flat()[0]} to={[to].flat()[0]} />
           </div>
           <div className="card">
-            <h2>{listing.owner.name}</h2>
+            <h2>
+              <Link href={`/sahip/${listing.owner.id}`}>{listing.owner.name}</Link>
+            </h2>
             <p>{listing.owner.verified ? "Kimliği doğrulandı" : "Kimlik doğrulaması bekliyor"}</p>
+            {me?.id !== listing.owner.id &&
+              (listing.conversationId ? (
+                <p>
+                  <Link href={`/mesajlar/${listing.conversationId}`}>Sohbete git</Link>
+                </p>
+              ) : listing.status !== "published" ? null : !me ? (
+                <p>
+                  <Link href={`/giris?devam=${encodeURIComponent(`/ilan/${listing.id}`)}`}>Mesaj göndermek için giriş yapın</Link>
+                </p>
+              ) : me.phoneVerified ? (
+                <ContactForm listingId={listing.id} />
+              ) : (
+                <p>
+                  <Link href="/telefon-dogrula">Mesaj göndermek için telefonunuzu doğrulayın</Link>
+                </p>
+              ))}
           </div>
           {me && (
             <Action method={listing.favorite ? "DELETE" : "PUT"} path={`/me/favorites/${listing.id}`}>

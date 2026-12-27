@@ -1,5 +1,6 @@
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
+import websocket from "@fastify/websocket";
 import type { ApiError } from "@karavan/shared";
 import Fastify, { type FastifyError } from "fastify";
 import type { Context } from "./context";
@@ -7,7 +8,9 @@ import { AppError } from "./lib/errors";
 import { MAX_UPLOAD_BYTES } from "./lib/uploads";
 import { adminRoutes } from "./modules/admin/routes";
 import { authRoutes } from "./modules/auth/routes";
+import { chatRoutes } from "./modules/chat/routes";
 import { listingRoutes } from "./modules/listings/routes";
+import { ownerRoutes } from "./modules/owners/routes";
 import { userRoutes } from "./modules/users/routes";
 import { vehicleRoutes } from "./modules/vehicles/routes";
 
@@ -20,6 +23,9 @@ export async function buildApp(ctx: Context) {
   });
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 4 } });
+
+  // İstemci yalnızca kısa "yazıyor" bildirimi gönderir.
+  await app.register(websocket, { options: { maxPayload: 1024 } });
 
   const webOrigin = new URL(ctx.config.WEB_URL).origin;
   // Başka bir sitenin, üyenin oturumuyla istek göndermesini engeller (CSRF).
@@ -60,6 +66,8 @@ export async function buildApp(ctx: Context) {
       await vehicleRoutes(api, ctx);
       await listingRoutes(api, ctx);
       await adminRoutes(api, ctx);
+      await ownerRoutes(api, ctx);
+      await chatRoutes(api, ctx);
     },
     { prefix: "/api/v1" },
   );

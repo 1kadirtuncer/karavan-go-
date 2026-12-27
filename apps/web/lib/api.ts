@@ -3,7 +3,7 @@ import type { ApiError } from "@karavan/shared";
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError["error"] };
 
 export async function api<T = void>(
-  method: "POST" | "PATCH" | "PUT" | "DELETE",
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<Result<T>> {

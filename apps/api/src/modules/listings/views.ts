@@ -55,6 +55,12 @@ export async function toDetail(
           .where(and(eq(s.favorites.userId, viewer.id), inArray(s.favorites.listingId, [l.id])))
       ).length > 0
     : false;
+  const [conversation] = viewer
+    ? await ctx.db
+        .select({ id: s.conversations.id })
+        .from(s.conversations)
+        .where(and(eq(s.conversations.listingId, l.id), eq(s.conversations.renterId, viewer.id)))
+    : [];
   const { listingId: _, createdAt: _c, updatedAt: _u, ...specValues } = specs;
   return {
     id: l.id,
@@ -84,5 +90,6 @@ export async function toDetail(
     // Açık adres ve soyad herkese gösterilmez.
     owner: { id: u.id, name: displayName(u), verified: o?.status === "approved" },
     favorite,
+    conversationId: conversation?.id ?? null,
   };
 }

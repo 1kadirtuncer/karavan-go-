@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMe } from "@/lib/session";
 import { LogoutButton } from "./logout-button";
+import { UnreadLink } from "./unread-link";
 
 export async function Header() {
   const me = await getMe();
@@ -21,6 +22,7 @@ export async function Header() {
           <>
             <Link href="/karavanlarim">Karavanlarım</Link>
             <Link href="/favoriler">Favoriler</Link>
+            <UnreadLink />
             {me.role === "admin" && <Link href="/yonetim">Yönetim</Link>}
             <Link href="/hesabim">Hesabım</Link>
             <LogoutButton />

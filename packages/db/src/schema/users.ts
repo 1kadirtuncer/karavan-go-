@@ -92,7 +92,6 @@ export const ownerProfiles = pgTable(
     bio: text("bio").notNull().default(""),
     status: reviewStatus("status").notNull().default("none"),
     verifiedAt: time("verified_at"),
-    responseMinutes: integer("response_minutes"),
     ratingAverage: numeric("rating_average", { precision: 3, scale: 2 }),
     ratingCount: integer("rating_count").notNull().default(0),
     completedRentals: integer("completed_rentals").notNull().default(0),

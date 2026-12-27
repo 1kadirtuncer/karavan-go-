@@ -81,7 +81,7 @@ export async function listingRoutes(app: FastifyInstance, ctx: Context) {
 
   app.get("/me/favorites", async (request) => {
     const user = await requireUser(ctx, request);
-    return search(ctx, parse(searchSchema, request.query), user.id);
+    return search(ctx, parse(searchSchema, request.query), { favoritesOf: user.id });
   });
 
   app.get("/listings/:id", async (request) => {

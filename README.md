@@ -1,7 +1,7 @@
 # Karavan
 
 Sahibinden karavan kiralama pazaryeri. Hazır olanlar: **1. modül** (veritabanı şeması, üyelik) ve **2. modül** (karavan kaydı, belge ve yönetici onayı,
-araç numarası, ilan, fotoğraf, takvim, arama).
+araç numarası, ilan, fotoğraf, takvim, arama) ve **3. modül** (sahip profili, canlı sohbet, yanıt süresi).
 
 ## Çalıştırma
 
@@ -28,6 +28,12 @@ pnpm admin:grant sizin@eposta.com
 Üst menüde **Yönetim** görünür; kimlik ve karavan onayları oradan yapılır. Yüklenen fotoğraf ve belgeler
 `.storage/` klasöründe durur ve depoya girmez.
 
+## Sohbet
+
+Mesajlar veritabanında saklanır; canlı bildirim `/api/v1/ws` WebSocket adresinden gelir ve mesaj metni taşımaz.
+Bağlantılar API belleğinde tutulduğundan API tek süreç çalışmalıdır. Yeni mesaj e-postası, o sohbette okunmamış
+mesaj yokken gönderilir.
+
 ## Denetim
 
 ```bash
@@ -53,6 +59,7 @@ API, `NODE_ENV=production` iken geliştirme ayarlarıyla **bilerek açılmaz**. 
 
 - [ ] SMS ve e-posta sağlayıcısı (`apps/api/src/integrations/messenger.ts` arayüzünü uygular)
 - [ ] Hukukçunun yazdığı üyelik sözleşmesi ve aydınlatma metni (sayfalar şu an boş; `CONSENT_VERSIONS` güncellenmeli)
+- [ ] Aydınlatma metni, sohbet mesajlarının saklanma süresini de kapsamalı
 - [ ] iyzico alt üye kaydı (`PAYOUT_DRIVER=test` canlıda reddedilir)
 - [ ] `STORAGE_DIR` yedeklenen bir diske ayarlanmalı; kimlik ve ruhsat dosyaları için saklama ve silme süresi belirlenmeli
 - [ ] `APP_SECRET` için rastgele değer (IBAN'lar bununla şifrelenir; kaybolur veya değişirse okunamaz)

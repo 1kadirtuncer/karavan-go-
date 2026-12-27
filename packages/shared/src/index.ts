@@ -4,3 +4,4 @@ export * from "./states";
 export * from "./dates";
 export * from "./provinces";
 export * from "./vehicle";
+export * from "./chat";

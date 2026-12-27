@@ -24,7 +24,7 @@ export const visible = and(
   sql`exists (select 1 from payout_accounts p where p.owner_id = ${s.vehicles.ownerId} and p.active)`,
 )!;
 
-export async function search(ctx: Context, q: z.output<typeof searchSchema>, onlyFavoritesOf?: string) {
+export async function search(ctx: Context, q: z.output<typeof searchSchema>, only: { favoritesOf?: string; ownerId?: string } = {}) {
   if (!q.from !== !q.to) throw new AppError(400, "invalid_input", "Alış ve iade tarihini birlikte seçin.");
   if (q.from && q.to && (q.to <= q.from || q.from < today() || nightsBetween(q.from, q.to) > 90)) {
     throw new AppError(400, "invalid_input", "Tarihler bugünden sonra ve en fazla 90 gün olmalı.");
@@ -61,9 +61,10 @@ export async function search(ctx: Context, q: z.output<typeof searchSchema>, onl
   if (q.licenseB) {
     where.push(sql`${s.vehicles.maxMassKg} <= case when ${s.vehicles.type} = 'towed' then 750 else 3500 end`);
   }
-  if (onlyFavoritesOf) {
+  if (only.ownerId) where.push(eq(s.vehicles.ownerId, only.ownerId));
+  if (only.favoritesOf) {
     where.push(
-      sql`exists (select 1 from favorites f where f.listing_id = ${s.listings.id} and f.user_id = ${onlyFavoritesOf})`,
+      sql`exists (select 1 from favorites f where f.listing_id = ${s.listings.id} and f.user_id = ${only.favoritesOf})`,
     );
   }
 
