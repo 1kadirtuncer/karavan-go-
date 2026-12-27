@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
 const DEV_SECRET = "yalnizca-gelistirme-icin-gizli-anahtar";
@@ -11,6 +12,10 @@ const schema = z
     WEB_URL: z.url().default("http://localhost:3000"),
     APP_SECRET: z.string().min(16).default(DEV_SECRET),
     MESSAGE_DRIVER: z.enum(["console"]).default("console"),
+    /** "test": IBAN kaydı ödeme kuruluşuna gönderilmeden etkin sayılır. */
+    PAYOUT_DRIVER: z.enum(["test"]).default("test"),
+    /** Fotoğraf ve belgelerin yazıldığı klasör */
+    STORAGE_DIR: z.string().default(fileURLToPath(new URL("../../../.storage", import.meta.url))),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") return;
@@ -22,6 +27,13 @@ const schema = z
         code: "custom",
         path: ["MESSAGE_DRIVER"],
         message: "Canlıda SMS ve e-posta sağlayıcısı gerekir; henüz bağlanmadı.",
+      });
+    }
+    if (env.PAYOUT_DRIVER === "test") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["PAYOUT_DRIVER"],
+        message: "Canlıda ödeme kuruluşu gerekir; iyzico henüz bağlanmadı.",
       });
     }
   });

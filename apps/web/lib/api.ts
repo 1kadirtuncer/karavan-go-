@@ -2,12 +2,18 @@ import type { ApiError } from "@karavan/shared";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError["error"] };
 
-export async function api<T = void>(method: "POST" | "PATCH", path: string, body?: unknown): Promise<Result<T>> {
+export async function api<T = void>(
+  method: "POST" | "PATCH" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<Result<T>> {
+  // Dosya yüklemelerinde tarayıcı başlığı kendisi yazar.
+  const json = body !== undefined && !(body instanceof FormData);
   try {
     const res = await fetch(`/api/v1${path}`, {
       method,
-      headers: body === undefined ? undefined : { "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: json ? { "content-type": "application/json" } : undefined,
+      body: json ? JSON.stringify(body) : (body as FormData | undefined),
     });
     const text = await res.text();
     const data = text ? JSON.parse(text) : undefined;

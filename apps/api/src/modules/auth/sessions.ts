@@ -40,7 +40,7 @@ export async function endSession(ctx: Context, request: FastifyRequest, reply: F
   reply.clearCookie(SESSION_COOKIE, cookieOptions(ctx));
 }
 
-export async function requireUser(ctx: Context, request: FastifyRequest): Promise<User> {
+export async function currentUser(ctx: Context, request: FastifyRequest): Promise<User | null> {
   const token = request.cookies[SESSION_COOKIE];
   if (token) {
     const [row] = await ctx.db
@@ -52,5 +52,17 @@ export async function requireUser(ctx: Context, request: FastifyRequest): Promis
       );
     if (row) return row.user;
   }
-  throw new AppError(401, "unauthenticated", "Devam etmek için giriş yapın.");
+  return null;
+}
+
+export async function requireUser(ctx: Context, request: FastifyRequest): Promise<User> {
+  const user = await currentUser(ctx, request);
+  if (!user) throw new AppError(401, "unauthenticated", "Devam etmek için giriş yapın.");
+  return user;
+}
+
+export async function requireAdmin(ctx: Context, request: FastifyRequest): Promise<User> {
+  const user = await requireUser(ctx, request);
+  if (user.role !== "admin") throw new AppError(403, "forbidden", "Bu işlem için yetkiniz yok.");
+  return user;
 }

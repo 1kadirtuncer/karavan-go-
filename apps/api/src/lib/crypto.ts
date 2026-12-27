@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 
 // OWASP'ın önerdiği scrypt ayarlarından biri: N=2^15, r=8, p=3
 const COST = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
@@ -29,3 +29,20 @@ export const smsCode = () => String(randomInt(0, 1_000_000)).padStart(6, "0");
 /** 6 haneli kod kolay denendiği için özet, sunucudaki gizli anahtarla alınır. */
 export const codeHash = (secret: string, userId: string, code: string) =>
   createHmac("sha256", secret).update(`${userId}:${code}`).digest("hex");
+
+const ibanKey = (secret: string) => createHash("sha256").update(`iban:${secret}`).digest();
+
+/** IBAN veritabanında AES-256-GCM ile şifreli durur. */
+export function encrypt(secret: string, value: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", ibanKey(secret), iv);
+  const data = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
+  return [iv, cipher.getAuthTag(), data].map((b) => b.toString("base64")).join(".");
+}
+
+export function decrypt(secret: string, value: string): string {
+  const [iv, tag, data] = value.split(".").map((p) => Buffer.from(p, "base64"));
+  const decipher = createDecipheriv("aes-256-gcm", ibanKey(secret), iv!);
+  decipher.setAuthTag(tag!);
+  return Buffer.concat([decipher.update(data!), decipher.final()]).toString("utf8");
+}

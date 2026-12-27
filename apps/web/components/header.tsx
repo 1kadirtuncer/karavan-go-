@@ -16,8 +16,12 @@ export async function Header() {
         Karavan
       </Link>
       <nav>
+        <Link href="/ilanlar">İlanlar</Link>
         {me ? (
           <>
+            <Link href="/karavanlarim">Karavanlarım</Link>
+            <Link href="/favoriler">Favoriler</Link>
+            {me.role === "admin" && <Link href="/yonetim">Yönetim</Link>}
             <Link href="/hesabim">Hesabım</Link>
             <LogoutButton />
           </>

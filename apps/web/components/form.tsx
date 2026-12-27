@@ -1,7 +1,14 @@
 "use client";
 
 import type { ApiError } from "@karavan/shared";
-import { type FormEvent, type InputHTMLAttributes, type ReactNode, useState } from "react";
+import {
+  type FormEvent,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useState,
+} from "react";
 
 export type FormError = ApiError["error"] | null;
 
@@ -33,12 +40,74 @@ export function Field({
   );
 }
 
-export function Check({ name, error, children }: { name: string; error?: FormError; children: ReactNode }) {
+function Wrapper({ label, name, error, children }: { label: string; name: string; error?: FormError; children: ReactNode }) {
+  const message = error?.fields?.[name];
+  return (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      {children}
+      {message && <p className="field-error">{message}</p>}
+    </div>
+  );
+}
+
+export function Select({
+  label,
+  name,
+  error,
+  options,
+  empty,
+  ...props
+}: {
+  label: string;
+  name: string;
+  error?: FormError;
+  options: (readonly [string, string])[];
+  empty?: string;
+} & SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <Wrapper label={label} name={name} error={error}>
+      <select id={name} name={name} aria-invalid={error?.fields?.[name] ? true : undefined} {...props}>
+        {empty !== undefined && <option value="">{empty}</option>}
+        {options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </Wrapper>
+  );
+}
+
+export function TextArea({
+  label,
+  name,
+  error,
+  ...props
+}: { label: string; name: string; error?: FormError } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <Wrapper label={label} name={name} error={error}>
+      <textarea id={name} name={name} rows={4} aria-invalid={error?.fields?.[name] ? true : undefined} {...props} />
+    </Wrapper>
+  );
+}
+
+export function Check({
+  name,
+  error,
+  children,
+  defaultChecked,
+}: {
+  name: string;
+  error?: FormError;
+  children: ReactNode;
+  defaultChecked?: boolean;
+}) {
   const message = error?.fields?.[name];
   return (
     <div className="field">
       <label className="check">
-        <input type="checkbox" name={name} aria-invalid={message ? true : undefined} />
+        <input type="checkbox" name={name} defaultChecked={defaultChecked} aria-invalid={message ? true : undefined} />
         <span>{children}</span>
       </label>
       {message && <p className="field-error">{message}</p>}
@@ -52,7 +121,7 @@ export function Form({
   button,
   children,
 }: {
-  submit: (data: FormData) => Promise<FormError>;
+  submit: (data: FormData, form: HTMLFormElement) => Promise<FormError>;
   button: string;
   children: (error: FormError) => ReactNode;
 }) {
@@ -63,7 +132,8 @@ export function Form({
     event.preventDefault();
     setBusy(true);
     setError(null);
-    const result = await submit(new FormData(event.currentTarget));
+    const form = event.currentTarget;
+    const result = await submit(new FormData(form), form);
     setError(result);
     setBusy(false);
   }

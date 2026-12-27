@@ -10,7 +10,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @karavan/db migrate",
-    "db:generate": "pnpm --filter @karavan/db generate"
+    "db:generate": "pnpm --filter @karavan/db generate",
+    "admin:grant": "pnpm --filter @karavan/api admin:grant"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

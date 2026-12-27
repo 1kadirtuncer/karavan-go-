@@ -11,16 +11,14 @@ export default async function Home() {
           Ödemeniz karavanı teslim alana kadar güvende bekler. Platform komisyonu yok: kira bedelinin tamamı karavan
           sahibine gider.
         </p>
-        {!me && (
-          <div className="actions">
-            <Link href="/kayit" className="button">
-              Üye ol
-            </Link>
-            <Link href="/giris" className="button secondary">
-              Giriş yap
-            </Link>
-          </div>
-        )}
+        <div className="actions">
+          <Link href="/ilanlar" className="button">
+            Karavanları gör
+          </Link>
+          <Link href={me ? "/karavanlarim" : "/kayit"} className="button secondary">
+            Karavanını kiraya ver
+          </Link>
+        </div>
       </section>
       <ul className="steps">
         <li className="card">
@@ -36,7 +34,7 @@ export default async function Home() {
           <p>Kiralamanız süresince anlaşmalı kamp alanlarında indirimden yararlanırsınız.</p>
         </li>
       </ul>
-      <p className="note">Uygulama yapım aşamasında: karavan ilanları ve kiralama henüz açılmadı.</p>
+      <p className="note">Uygulama yapım aşamasında: kiralama talebi ve ödeme henüz açılmadı.</p>
     </>
   );
 }

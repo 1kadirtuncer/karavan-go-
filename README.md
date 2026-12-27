@@ -1,6 +1,7 @@
 # Karavan
 
-Sahibinden karavan kiralama pazaryeri. Şu an **1. modül** hazır: veritabanı şeması ve üyelik.
+Sahibinden karavan kiralama pazaryeri. Hazır olanlar: **1. modül** (veritabanı şeması, üyelik) ve **2. modül** (karavan kaydı, belge ve yönetici onayı,
+araç numarası, ilan, fotoğraf, takvim, arama).
 
 ## Çalıştırma
 
@@ -15,6 +16,17 @@ pnpm dev                    # web: http://localhost:3000, API: 4000
 ```
 
 SMS kodları ve parola yenileme bağlantıları şimdilik **API'nin çalıştığı pencereye** yazılır.
+
+## Yönetici hesabı
+
+Siteden üye olun, sonra:
+
+```bash
+pnpm admin:grant sizin@eposta.com
+```
+
+Üst menüde **Yönetim** görünür; kimlik ve karavan onayları oradan yapılır. Yüklenen fotoğraf ve belgeler
+`.storage/` klasöründe durur ve depoya girmez.
 
 ## Denetim
 
@@ -41,6 +53,8 @@ API, `NODE_ENV=production` iken geliştirme ayarlarıyla **bilerek açılmaz**. 
 
 - [ ] SMS ve e-posta sağlayıcısı (`apps/api/src/integrations/messenger.ts` arayüzünü uygular)
 - [ ] Hukukçunun yazdığı üyelik sözleşmesi ve aydınlatma metni (sayfalar şu an boş; `CONSENT_VERSIONS` güncellenmeli)
-- [ ] `APP_SECRET` için rastgele değer
+- [ ] iyzico alt üye kaydı (`PAYOUT_DRIVER=test` canlıda reddedilir)
+- [ ] `STORAGE_DIR` yedeklenen bir diske ayarlanmalı; kimlik ve ruhsat dosyaları için saklama ve silme süresi belirlenmeli
+- [ ] `APP_SECRET` için rastgele değer (IBAN'lar bununla şifrelenir; kaybolur veya değişirse okunamaz)
 - [ ] `deploy/Caddyfile` benzeri, `X-Forwarded-For` başlığını kendisi yazan bir ters vekil
 - [ ] İstek sınırları bellekte tutulur; birden fazla API sunucusu gerekirse ortak depoya taşınmalı

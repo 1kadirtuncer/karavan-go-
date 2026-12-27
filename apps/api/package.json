@@ -8,13 +8,16 @@
     "start": "tsx --env-file-if-exists=../../.env src/server.ts",
     "build": "tsc",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "admin:grant": "tsx --env-file-if-exists=../../.env src/grant-admin.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.0",
+    "@fastify/multipart": "^10.1.10",
     "@karavan/db": "workspace:*",
     "@karavan/shared": "workspace:*",
     "fastify": "^5.12.0",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.0",
     "zod": "^4.6.0"
   }

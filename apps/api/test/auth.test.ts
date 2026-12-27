@@ -3,6 +3,8 @@ import { createTestDatabase } from "@karavan/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app";
 import { loadConfig } from "../src/config";
+import { testPayouts } from "../src/integrations/payout";
+import { diskStorage } from "../src/integrations/storage";
 import { createLimiter } from "../src/lib/rate-limit";
 
 let test: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -23,6 +25,8 @@ beforeAll(async () => {
       email: async (to, _subject, text) => void sent.push({ to, text }),
     },
     limit: createLimiter(() => clock),
+    storage: diskStorage("/tmp/karavan-auth-test"),
+    payouts: testPayouts,
   });
 });
 afterAll(async () => {

@@ -1,10 +1,15 @@
 import cookie from "@fastify/cookie";
+import multipart from "@fastify/multipart";
 import type { ApiError } from "@karavan/shared";
 import Fastify, { type FastifyError } from "fastify";
 import type { Context } from "./context";
 import { AppError } from "./lib/errors";
+import { MAX_UPLOAD_BYTES } from "./lib/uploads";
+import { adminRoutes } from "./modules/admin/routes";
 import { authRoutes } from "./modules/auth/routes";
+import { listingRoutes } from "./modules/listings/routes";
 import { userRoutes } from "./modules/users/routes";
+import { vehicleRoutes } from "./modules/vehicles/routes";
 
 export async function buildApp(ctx: Context) {
   const app = Fastify({
@@ -14,6 +19,7 @@ export async function buildApp(ctx: Context) {
     bodyLimit: 100 * 1024,
   });
   await app.register(cookie);
+  await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 4 } });
 
   const webOrigin = new URL(ctx.config.WEB_URL).origin;
   // Başka bir sitenin, üyenin oturumuyla istek göndermesini engeller (CSRF).
@@ -23,8 +29,9 @@ export async function buildApp(ctx: Context) {
       throw new AppError(403, "bad_origin", "Bu adresten istek kabul edilmiyor.");
     }
   });
-  app.addHook("onSend", async (_request, reply) => {
-    reply.header("cache-control", "no-store");
+  app.addHook("onSend", async (request, reply) => {
+    // Yalnızca ilan fotoğrafları önbelleğe alınır.
+    reply.header("cache-control", request.url.startsWith("/api/v1/files/") && reply.statusCode === 200 ? "public, max-age=86400" : "no-store");
     reply.header("x-content-type-options", "nosniff");
   });
 
@@ -50,6 +57,9 @@ export async function buildApp(ctx: Context) {
     async (api) => {
       await authRoutes(api, ctx);
       await userRoutes(api, ctx);
+      await vehicleRoutes(api, ctx);
+      await listingRoutes(api, ctx);
+      await adminRoutes(api, ctx);
     },
     { prefix: "/api/v1" },
   );
