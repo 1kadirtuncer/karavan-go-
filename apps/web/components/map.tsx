@@ -41,7 +41,7 @@ export function CampsiteMap({ sites }: { sites: Pick<Campsite, "id" | "name" | "
         const link = document.createElement("a");
         link.href = `/kamp-alanlari/${site.id}`;
         link.textContent = `${site.name} · %${site.discountPercent} indirim`;
-        new Marker({ color: "#1f5c45" }).setLngLat([site.longitude, site.latitude]).setPopup(new Popup().setDOMContent(link)).addTo(map);
+        new Marker({ color: "#2f4a2c" }).setLngLat([site.longitude, site.latitude]).setPopup(new Popup().setDOMContent(link)).addTo(map);
         bounds.extend([site.longitude, site.latitude]);
       }
       if (sites.length) map.fitBounds(bounds, { padding: 50, maxZoom: 11, duration: 0 });
