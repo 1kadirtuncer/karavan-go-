@@ -8,9 +8,11 @@ import { AppError } from "./lib/errors";
 import { MAX_UPLOAD_BYTES } from "./lib/uploads";
 import { adminRoutes } from "./modules/admin/routes";
 import { authRoutes } from "./modules/auth/routes";
+import { bookingRoutes } from "./modules/bookings/routes";
 import { chatRoutes } from "./modules/chat/routes";
 import { listingRoutes } from "./modules/listings/routes";
 import { ownerRoutes } from "./modules/owners/routes";
+import { PROVIDER_PATHS, paymentRoutes } from "./modules/payments/routes";
 import { userRoutes } from "./modules/users/routes";
 import { vehicleRoutes } from "./modules/vehicles/routes";
 
@@ -31,7 +33,7 @@ export async function buildApp(ctx: Context) {
   // Başka bir sitenin, üyenin oturumuyla istek göndermesini engeller (CSRF).
   app.addHook("onRequest", async (request) => {
     const { origin } = request.headers;
-    if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && origin && origin !== webOrigin) {
+    if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && origin && origin !== webOrigin && !PROVIDER_PATHS.includes(request.url)) {
       throw new AppError(403, "bad_origin", "Bu adresten istek kabul edilmiyor.");
     }
   });
@@ -68,6 +70,8 @@ export async function buildApp(ctx: Context) {
       await adminRoutes(api, ctx);
       await ownerRoutes(api, ctx);
       await chatRoutes(api, ctx);
+      await bookingRoutes(api, ctx);
+      await paymentRoutes(api, ctx);
     },
     { prefix: "/api/v1" },
   );

@@ -21,7 +21,7 @@ export default async function Page() {
   const [vehicles, documents, payout] = await Promise.all([
     get<OwnerVehicle[]>("/me/vehicles"),
     get<DocumentInfo[]>("/me/documents"),
-    get<{ account: { ibanLast4: string; active: boolean } | null }>("/me/payout-account"),
+    get<{ account: { ibanLast4: string; active: boolean } | null; test: boolean }>("/me/payout-account"),
   ]);
   return (
     <div className="medium stack">
@@ -61,7 +61,10 @@ export default async function Page() {
       <section className="card">
         <h2>Ödeme alacağınız hesap</h2>
         {payout.account && <p>Kayıtlı IBAN: •••• {payout.account.ibanLast4}</p>}
-        <p className="hint">Deneme sürümü: IBAN henüz ödeme kuruluşuna iletilmiyor.</p>
+        <p className="hint">
+          Kimlik numaranız ve adresiniz ödeme kuruluşuna iletilir, burada saklanmaz.
+          {payout.test && " Deneme sürümü: bilgiler henüz gerçek bir kuruluşa gönderilmiyor."}
+        </p>
         <PayoutForm />
       </section>
     </div>

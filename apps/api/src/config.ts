@@ -12,12 +12,18 @@ const schema = z
     WEB_URL: z.url().default("http://localhost:3000"),
     APP_SECRET: z.string().min(16).default(DEV_SECRET),
     MESSAGE_DRIVER: z.enum(["console"]).default("console"),
-    /** "test": IBAN kaydı ödeme kuruluşuna gönderilmeden etkin sayılır. */
-    PAYOUT_DRIVER: z.enum(["test"]).default("test"),
+    /** "test": para hareketi olmayan deneme sürücüsü. */
+    PAYMENT_DRIVER: z.enum(["test", "iyzico"]).default("test"),
+    IYZICO_API_KEY: z.string().optional(),
+    IYZICO_SECRET_KEY: z.string().optional(),
+    IYZICO_BASE_URL: z.url().default("https://sandbox-api.iyzipay.com"),
     /** Fotoğraf ve belgelerin yazıldığı klasör */
     STORAGE_DIR: z.string().default(fileURLToPath(new URL("../../../.storage", import.meta.url))),
   })
   .superRefine((env, ctx) => {
+    if (env.PAYMENT_DRIVER === "iyzico" && !(env.IYZICO_API_KEY && env.IYZICO_SECRET_KEY)) {
+      ctx.addIssue({ code: "custom", path: ["IYZICO_API_KEY"], message: "iyzico için API ve gizli anahtar gerekir." });
+    }
     if (env.NODE_ENV !== "production") return;
     if (env.APP_SECRET === DEV_SECRET || env.APP_SECRET.length < 32) {
       ctx.addIssue({ code: "custom", path: ["APP_SECRET"], message: "Canlıda en az 32 karakterlik gizli anahtar gerekir." });
@@ -29,11 +35,11 @@ const schema = z
         message: "Canlıda SMS ve e-posta sağlayıcısı gerekir; henüz bağlanmadı.",
       });
     }
-    if (env.PAYOUT_DRIVER === "test") {
+    if (env.PAYMENT_DRIVER === "test") {
       ctx.addIssue({
         code: "custom",
-        path: ["PAYOUT_DRIVER"],
-        message: "Canlıda ödeme kuruluşu gerekir; iyzico henüz bağlanmadı.",
+        path: ["PAYMENT_DRIVER"],
+        message: "Canlıda deneme ödeme sürücüsü kullanılamaz.",
       });
     }
   });

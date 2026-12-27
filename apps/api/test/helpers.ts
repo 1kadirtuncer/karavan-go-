@@ -8,11 +8,13 @@ import sharp from "sharp";
 import { afterAll, beforeAll, expect } from "vitest";
 import { buildApp } from "../src/app";
 import { loadConfig } from "../src/config";
-import { testPayouts } from "../src/integrations/payout";
+import { testProvider } from "../src/integrations/payments/test";
 import { diskStorage } from "../src/integrations/storage";
 
 let test: Awaited<ReturnType<typeof createTestDatabase>>;
 export let conn: ReturnType<typeof createDb>;
+export let ctx: Parameters<typeof buildApp>[0];
+export const provider = testProvider("http://localhost:3000");
 export let app: Awaited<ReturnType<typeof buildApp>>;
 let dir: string;
 export let jpeg: Buffer;
@@ -21,6 +23,7 @@ export const sms: string[] = [];
 export const emails: { to: string; subject: string; text: string }[] = [];
 export const day = (offset: number) => addDays(today(), offset);
 export const IBAN = "TR330006100519786457841326";
+export const PAYOUT = { iban: IBAN, identityNumber: "10000000146", address: "Deneme Mahallesi 1. Sokak No 1 Urla" };
 
 beforeAll(async () => {
   test = await createTestDatabase();
@@ -30,14 +33,15 @@ beforeAll(async () => {
     .withExif({ IFD0: { ImageDescription: "gizli-konum" } })
     .jpeg()
     .toBuffer();
-  app = await buildApp({
+  ctx = {
     config: loadConfig({ NODE_ENV: "test", DATABASE_URL: test.url }),
     db: conn.db,
     messenger: { sms: async (_to, text) => void sms.push(text), email: async (to, subject, text) => void emails.push({ to, subject, text }) },
     limit: () => {},
     storage: diskStorage(dir),
-    payouts: testPayouts,
-  });
+    payments: provider,
+  };
+  app = await buildApp(ctx);
 });
 afterAll(async () => {
   await app.close();
@@ -126,7 +130,7 @@ export async function approvedVehicle(owner: Awaited<ReturnType<typeof member>>,
 export async function published(over = {}, vehicleOver = {}) {
   const owner = await member();
   const v = await approvedVehicle(owner, vehicleOver);
-  await owner.call("PUT", "/me/payout-account", { iban: IBAN });
+  await owner.call("PUT", "/me/payout-account", PAYOUT);
   const l = (await owner.call("POST", "/listings", { vehicleId: v.id, ...listing(over) })).json();
   await owner.upload(`/listings/${l.id}/photos`, jpeg);
   expect((await owner.call("POST", `/listings/${l.id}/publish`)).statusCode).toBe(204);

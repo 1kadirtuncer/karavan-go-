@@ -164,27 +164,48 @@ export async function vehicleRoutes(app: FastifyInstance, ctx: Context) {
   app.get("/me/payout-account", async (request) => {
     const user = await requireUser(ctx, request);
     const [account] = await ctx.db.select().from(s.payoutAccounts).where(eq(s.payoutAccounts.ownerId, user.id));
-    return { account: account ? { ibanLast4: account.ibanLast4, active: account.active } : null };
+    return {
+      account: account ? { ibanLast4: account.ibanLast4, active: account.active } : null,
+      test: ctx.payments.name === "test",
+    };
   });
 
   app.put("/me/payout-account", async (request) => {
     const user = await requireUser(ctx, request);
     ctx.limit(`payout:${user.id}`, 10, 3600);
     if (!user.phoneVerifiedAt) throw new AppError(409, "phone_unverified", "Önce telefonunuzu doğrulayın.");
-    const { iban } = parse(payoutAccountSchema, request.body);
-    const registered = await ctx.payouts.register({ ownerId: user.id, iban });
+    const { iban, identityNumber, address } = parse(payoutAccountSchema, request.body);
+    const [existing] = await ctx.db.select().from(s.payoutAccounts).where(eq(s.payoutAccounts.ownerId, user.id));
+    // T.C. kimlik numarası ve adres ödeme kuruluşuna iletilir, burada saklanmaz.
+    const registered = await ctx.payments
+      .registerSubMerchant({
+        key: existing?.provider === ctx.payments.name ? existing.subMerchantKey : null,
+        ownerId: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        phone: user.phone,
+        address,
+        identityNumber,
+        iban,
+      })
+      .catch((err) => {
+        request.log.error({ err }, "alt üye kaydı başarısız");
+        throw new AppError(502, "payout_failed", "Ödeme kuruluşu kaydı kabul etmedi. Bilgileri kontrol edip yeniden deneyin.");
+      });
     const values = {
-      subMerchantKey: registered.subMerchantKey,
+      provider: ctx.payments.name,
+      subMerchantKey: registered.key,
       subMerchantType: "personal" as const,
       ibanEncrypted: encrypt(ctx.config.APP_SECRET, iban),
       ibanLast4: iban.slice(-4),
-      active: registered.active,
+      active: true,
     };
     await ctx.db.insert(s.ownerProfiles).values({ userId: user.id }).onConflictDoNothing();
     await ctx.db
       .insert(s.payoutAccounts)
       .values({ ownerId: user.id, ...values })
       .onConflictDoUpdate({ target: s.payoutAccounts.ownerId, set: { ...values, updatedAt: new Date() } });
-    return { account: { ibanLast4: values.ibanLast4, active: values.active } };
+    return { account: { ibanLast4: values.ibanLast4, active: values.active }, test: ctx.payments.name === "test" };
   });
 }

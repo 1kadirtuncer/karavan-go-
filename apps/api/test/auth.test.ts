@@ -3,7 +3,7 @@ import { createTestDatabase } from "@karavan/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app";
 import { loadConfig } from "../src/config";
-import { testPayouts } from "../src/integrations/payout";
+import { testProvider } from "../src/integrations/payments/test";
 import { diskStorage } from "../src/integrations/storage";
 import { createLimiter } from "../src/lib/rate-limit";
 
@@ -26,7 +26,7 @@ beforeAll(async () => {
     },
     limit: createLimiter(() => clock),
     storage: diskStorage("/tmp/karavan-auth-test"),
-    payouts: testPayouts,
+    payments: testProvider("http://localhost:3000"),
   });
 });
 afterAll(async () => {

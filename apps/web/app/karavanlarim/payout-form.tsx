@@ -14,8 +14,14 @@ export function PayoutForm() {
     return null;
   }
   return (
-    <Form submit={submit} button="IBAN'ı kaydet">
-      {(error) => <Field label="IBAN (kendi adınıza)" name="iban" placeholder="TR.." autoComplete="off" error={error} />}
+    <Form submit={submit} button="Ödeme hesabını kaydet">
+      {(error) => (
+        <>
+          <Field label="IBAN (kendi adınıza)" name="iban" placeholder="TR.." autoComplete="off" error={error} />
+          <Field label="T.C. kimlik numarası" name="identityNumber" inputMode="numeric" maxLength={11} autoComplete="off" error={error} />
+          <Field label="Açık adres" name="address" autoComplete="street-address" error={error} />
+        </>
+      )}
     </Form>
   );
 }

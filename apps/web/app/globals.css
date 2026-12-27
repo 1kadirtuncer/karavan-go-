@@ -153,3 +153,5 @@ button.link:disabled { opacity: 0.4; cursor: default; }
 .chat form { display: flex; gap: 0.6rem; align-items: flex-end; }
 .chat textarea { flex: 1; min-width: 0; resize: vertical; }
 .chat form .button { width: auto; }
+.code { font-size: 2rem; font-weight: 700; letter-spacing: 0.3em; }
+.card p.code { color: var(--ink); }

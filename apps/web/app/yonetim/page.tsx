@@ -1,10 +1,11 @@
-import { formatPhone, requiredLicense, type ReviewQueue, VEHICLE_TYPES } from "@karavan/shared";
+import { formatPhone, requiredLicense, type ReviewQueue, VEHICLE_TYPES, type AdminPayments } from "@karavan/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Action } from "@/components/action";
 import { Documents } from "@/components/documents";
 import { get } from "@/lib/server-api";
 import { requireMe } from "@/lib/session";
+import { Payments } from "./payments";
 import { RejectForm } from "./reject-form";
 
 export const metadata: Metadata = { title: "Yönetim" };
@@ -12,7 +13,10 @@ export const metadata: Metadata = { title: "Yönetim" };
 export default async function Page() {
   const me = await requireMe("/yonetim");
   if (me.role !== "admin") notFound();
-  const queue = await get<ReviewQueue>("/admin/reviews-queue");
+  const [queue, payments] = await Promise.all([
+    get<ReviewQueue>("/admin/reviews-queue"),
+    get<AdminPayments>("/admin/payments"),
+  ]);
   return (
     <div className="medium stack">
       <h1>Onay bekleyenler</h1>
@@ -58,6 +62,7 @@ export default async function Page() {
           <RejectForm path={`/admin/vehicles/${v.id}/reject`} />
         </section>
       ))}
+      <Payments data={payments} />
     </div>
   );
 }

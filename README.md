@@ -1,7 +1,9 @@
 # Karavan
 
 Sahibinden karavan kiralama pazaryeri. Hazır olanlar: **1. modül** (veritabanı şeması, üyelik) ve **2. modül** (karavan kaydı, belge ve yönetici onayı,
-araç numarası, ilan, fotoğraf, takvim, arama) ve **3. modül** (sahip profili, canlı sohbet, yanıt süresi).
+araç numarası, ilan, fotoğraf, takvim, arama) ve **3. modül** (sahip profili, canlı sohbet, yanıt süresi) ve **4. modül** (kiralama, "Paran Güvende" ödeme,
+teslim kodu, itiraz, iade). 4. modül yalnızca deneme ödeme sürücüsüyle denendi; iyzico sürücüsü yazıldı ama
+sandbox hesabıyla çalıştırılmadı.
 
 ## Çalıştırma
 
@@ -34,6 +36,17 @@ Mesajlar veritabanında saklanır; canlı bildirim `/api/v1/ws` WebSocket adresi
 Bağlantılar API belleğinde tutulduğundan API tek süreç çalışmalıdır. Yeni mesaj e-postası, o sohbette okunmamış
 mesaj yokken gönderilir.
 
+## Ödeme
+
+`PAYMENT_DRIVER=test` (varsayılan) para hareketi yapmaz; ödeme adımı `/odeme-deneme/…` sayfasında tamamlanır.
+iyzico sandbox için `.env` içinde `PAYMENT_DRIVER=iyzico`, `IYZICO_API_KEY` ve `IYZICO_SECRET_KEY` doldurulur
+(pazaryeri özelliği açık hesap gerekir). Sahiplerin ödeme hesabını sürücü değiştikten sonra yeniden kaydetmesi gerekir.
+`WEB_URL` iyzico'nun yönlendireceği adrestir.
+
+Süre aşımı, teslimden 24 saat sonraki onay, iade denemeleri ve aktarım takibi API içinde dakikada bir çalışır.
+Kurallar: sahip 24 saatte yanıtlar, kiracı kabulden sonra 24 saatte öder. Kiracı iptalinde teslime 7 günden fazla
+varsa tam, 2-7 gün kala yarı iade; daha sonra iade yok. Sahip iptalinde her zaman tam iade.
+
 ## Denetim
 
 ```bash
@@ -60,7 +73,10 @@ API, `NODE_ENV=production` iken geliştirme ayarlarıyla **bilerek açılmaz**. 
 - [ ] SMS ve e-posta sağlayıcısı (`apps/api/src/integrations/messenger.ts` arayüzünü uygular)
 - [ ] Hukukçunun yazdığı üyelik sözleşmesi ve aydınlatma metni (sayfalar şu an boş; `CONSENT_VERSIONS` güncellenmeli)
 - [ ] Aydınlatma metni, sohbet mesajlarının saklanma süresini de kapsamalı
-- [ ] iyzico alt üye kaydı (`PAYOUT_DRIVER=test` canlıda reddedilir)
+- [ ] iyzico sandbox'ta uçtan uca deneme: alt üye, ödeme formu, onay, kısmi iade, aktarım raporu
+- [ ] iyzico'dan yazılı teyit: alt üye payının tutarın %100'ü olması, kısmi iadede alt üye payının davranışı
+- [ ] Şirket sahibi karavan sahipleri için alt üye türleri (şu an yalnızca bireysel)
+- [ ] Kiracı ehliyeti yalnızca beyanla alınıyor; belge doğrulaması istenirse eklenmeli
 - [ ] `STORAGE_DIR` yedeklenen bir diske ayarlanmalı; kimlik ve ruhsat dosyaları için saklama ve silme süresi belirlenmeli
 - [ ] `APP_SECRET` için rastgele değer (IBAN'lar bununla şifrelenir; kaybolur veya değişirse okunamaz)
 - [ ] `deploy/Caddyfile` benzeri, `X-Forwarded-For` başlığını kendisi yazan bir ters vekil

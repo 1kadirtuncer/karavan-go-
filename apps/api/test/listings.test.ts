@@ -1,7 +1,7 @@
 import { eq, schema as s } from "@karavan/db";
 import { describe, expect, it } from "vitest";
 import { decrypt } from "../src/lib/crypto";
-import { approvedVehicle, client, conn, day, IBAN, ids, jpeg, listing, member, published, vehicle } from "./helpers";
+import { approvedVehicle, client, conn, day, IBAN, ids, jpeg, listing, member, PAYOUT, published, vehicle } from "./helpers";
 import sharp from "sharp";
 import { app } from "./helpers";
 
@@ -63,9 +63,9 @@ describe("karavan onayı", () => {
 describe("ilan", () => {
   it("IBAN şifreli saklanır", async () => {
     const owner = await member();
-    expect((await owner.call("PUT", "/me/payout-account", { iban: "TR00" })).statusCode).toBe(400);
-    const res = await owner.call("PUT", "/me/payout-account", { iban: IBAN });
-    expect(res.json()).toEqual({ account: { ibanLast4: "1326", active: true } });
+    expect((await owner.call("PUT", "/me/payout-account", { ...PAYOUT, iban: "TR00" })).statusCode).toBe(400);
+    const res = await owner.call("PUT", "/me/payout-account", PAYOUT);
+    expect(res.json()).toEqual({ account: { ibanLast4: "1326", active: true }, test: true });
     const [row] = await conn.db.select().from(s.payoutAccounts).where(eq(s.payoutAccounts.ownerId, owner.id));
     expect(row!.ibanEncrypted).not.toContain("0006100519");
     expect(decrypt("yalnizca-gelistirme-icin-gizli-anahtar", row!.ibanEncrypted)).toBe(IBAN);

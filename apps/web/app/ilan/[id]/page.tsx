@@ -95,7 +95,21 @@ export default async function Page({ params, searchParams }: PageProps<"/ilan/[i
             {listing.depositInfo !== null && listing.depositInfo > 0 && (
               <p>Sahibin belirttiği depozito: {formatTL(listing.depositInfo)}. Uygulama depozito tahsil etmez.</p>
             )}
-            <QuoteBox id={listing.id} from={[from].flat()[0]} to={[to].flat()[0]} />
+            <QuoteBox
+              id={listing.id}
+              from={[from].flat()[0]}
+              to={[to].flat()[0]}
+              license={listing.license}
+              booking={
+                me?.id === listing.owner.id || listing.status !== "published"
+                  ? "own"
+                  : !me
+                    ? "login"
+                    : me.phoneVerified
+                      ? "open"
+                      : "phone"
+              }
+            />
           </div>
           <div className="card">
             <h2>

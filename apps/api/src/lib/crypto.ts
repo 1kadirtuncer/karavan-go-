@@ -46,3 +46,9 @@ export function decrypt(secret: string, value: string): string {
   decipher.setAuthTag(tag!);
   return Buffer.concat([decipher.update(data!), decipher.final()]).toString("utf8");
 }
+
+/** Teslim ve iade kodu; saklanmaz, gizli anahtardan her seferinde üretilir. */
+export function handoverCode(secret: string, bookingId: string, kind: "pickup" | "return") {
+  const digest = createHmac("sha256", secret).update(`handover:${bookingId}:${kind}`).digest();
+  return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, "0");
+}

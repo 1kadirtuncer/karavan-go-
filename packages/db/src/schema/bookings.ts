@@ -60,6 +60,8 @@ export const bookings = pgTable(
     priceBreakdown: jsonb("price_breakdown").$type<{ date: string; price: number }[]>().notNull(),
     status: bookingStatus("status").notNull().default("requested"),
     respondBy: time("respond_by"),
+    /** İptal veya karar sonrası kiracıya dönmesi gereken tutar; karar yoksa boş */
+    refundDue: integer("refund_due"),
     cancelledBy: uuid("cancelled_by").references(() => users.id),
     cancelReason: text("cancel_reason"),
     ...timestamps,
@@ -72,6 +74,7 @@ export const bookings = pgTable(
     check("bookings_parties", sql`${t.renterId} <> ${t.ownerId}`),
     check("bookings_guests", sql`${t.guests} > 0`),
     check("bookings_amount", sql`${t.rentAmount} > 0`),
+    check("bookings_refund_due", sql`${t.refundDue} between 0 and ${t.rentAmount}`),
   ],
 );
 
@@ -115,6 +118,9 @@ export const payments = pgTable(
     providerPaymentId: text("provider_payment_id").unique(),
     providerTransactionId: text("provider_transaction_id").unique(),
     idempotencyKey: text("idempotency_key").notNull().unique(),
+    /** Ödeme formunun jetonu; sonuç bununla sorulur */
+    checkoutToken: text("checkout_token").unique(),
+    checkoutUrl: text("checkout_url"),
     heldAt: time("held_at"),
     approvedAt: time("approved_at"),
     transferredAt: time("transferred_at"),

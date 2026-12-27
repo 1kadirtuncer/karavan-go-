@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { addressText, identityNumber } from "./booking";
 import { isDate } from "./dates";
 import { CITY_NAMES } from "./provinces";
 
@@ -149,6 +150,8 @@ export function normalizeIban(input: string): string | null {
 }
 
 export const payoutAccountSchema = z.object({
+  identityNumber,
+  address: addressText,
   iban: z.string({ error: "IBAN yazın." }).transform((v, ctx) => {
     const iban = normalizeIban(v);
     if (!iban) {
