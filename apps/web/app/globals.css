@@ -160,3 +160,13 @@ button.link:disabled { opacity: 0.4; cursor: default; }
 .reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
 .reviews p { margin: 0 0 0.3rem; }
 blockquote { margin: 0.6rem 0 0; padding-left: 0.9rem; border-left: 3px solid var(--line); }
+
+.map { height: 24rem; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.map .maplibregl-popup-content { color: #17241d; }
+.filters { border: 0; padding: 0; margin: 1rem 0; min-width: 0; }
+.filters > div { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
+.filters legend { font-weight: 600; margin-bottom: 0.3rem; padding: 0; }
+.filters label.check { flex: 0 0 auto; margin: 0; }
+.qr { display: block; width: min(100%, 20rem); margin: 0 auto; border-radius: 8px; }
+.vehicle-code { font-size: 2.2rem; font-weight: 700; letter-spacing: 0.05em; text-align: center; margin: 0; }
+.card p.vehicle-code { color: var(--ink); }

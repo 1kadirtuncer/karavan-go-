@@ -31,10 +31,11 @@ export default async function Home() {
         </li>
         <li className="card">
           <h2>İndirimli kamp</h2>
-          <p>Kiralamanız süresince anlaşmalı kamp alanlarında indirimden yararlanırsınız.</p>
+          <p>
+            Kiralamanız süresince <Link href="/kamp-alanlari">anlaşmalı kamp alanlarında</Link> indirimden yararlanırsınız.
+          </p>
         </li>
       </ul>
-      <p className="note">Uygulama yapım aşamasında: kiralama talebi ve ödeme henüz açılmadı.</p>
     </>
   );
 }

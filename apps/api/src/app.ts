@@ -9,6 +9,8 @@ import { MAX_UPLOAD_BYTES } from "./lib/uploads";
 import { adminRoutes } from "./modules/admin/routes";
 import { authRoutes } from "./modules/auth/routes";
 import { bookingRoutes } from "./modules/bookings/routes";
+import { discountRoutes } from "./modules/campsites/discount";
+import { campsiteRoutes } from "./modules/campsites/routes";
 import { chatRoutes } from "./modules/chat/routes";
 import { listingRoutes } from "./modules/listings/routes";
 import { ownerRoutes } from "./modules/owners/routes";
@@ -74,6 +76,8 @@ export async function buildApp(ctx: Context) {
       await bookingRoutes(api, ctx);
       await paymentRoutes(api, ctx);
       await reviewRoutes(api, ctx);
+      await campsiteRoutes(api, ctx);
+      await discountRoutes(api, ctx);
     },
     { prefix: "/api/v1" },
   );

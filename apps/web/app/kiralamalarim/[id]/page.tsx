@@ -134,6 +134,12 @@ export default async function Page({ params }: PageProps<"/kiralamalarim/[id]">)
         </section>
       )}
 
+      {!owner && b.status === "active" && (
+        <p className="notice">
+          Anlaşmalı kamp alanlarında indirim için <Link href="/kamp-karti">indirim kartınızı</Link> gösterin.
+        </p>
+      )}
+
       {b.code && (
         <section className="card">
           <h2>{HANDOVER[b.code.kind]} kodu</h2>

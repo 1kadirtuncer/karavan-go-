@@ -1,5 +1,6 @@
 import { formatPhone, requiredLicense, type ReviewQueue, VEHICLE_TYPES, type AdminPayments } from "@karavan/shared";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Action } from "@/components/action";
 import { Documents } from "@/components/documents";
@@ -19,6 +20,9 @@ export default async function Page() {
   ]);
   return (
     <div className="medium stack">
+      <p>
+        <Link href="/yonetim/kamp-alanlari">Kamp alanlarını yönet ›</Link>
+      </p>
       <h1>Onay bekleyenler</h1>
       <h2>Kimlikler ({queue.identities.length})</h2>
       {queue.identities.map((d) => (

@@ -7,3 +7,4 @@ export * from "./vehicle";
 export * from "./chat";
 export * from "./booking";
 export * from "./review";
+export * from "./campsite";

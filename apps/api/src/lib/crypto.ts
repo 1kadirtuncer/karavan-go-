@@ -52,3 +52,20 @@ export function handoverCode(secret: string, bookingId: string, kind: "pickup" |
   const digest = createHmac("sha256", secret).update(`handover:${bookingId}:${kind}`).digest();
   return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, "0");
 }
+
+/**
+ * Kamp indirim kartının süreli imzalı jetonu. `card` kiracının QR kodu, `confirm` işletmenin
+ * onay adımı içindir; biri diğerinin yerine geçmez.
+ */
+export function campToken(secret: string, purpose: "card" | "confirm", bookingId: string, expiresAt: number) {
+  const body = `${bookingId}.${expiresAt}`;
+  return `${body}.${createHmac("sha256", secret).update(`camp:${purpose}:${body}`).digest("base64url").slice(0, 22)}`;
+}
+
+export function readCampToken(secret: string, purpose: "card" | "confirm", token: string, now = Date.now()) {
+  const [bookingId, expires] = token.split(".");
+  if (!bookingId || !/^\d+$/.test(expires ?? "") || Number(expires) < now) return null;
+  const expected = Buffer.from(campToken(secret, purpose, bookingId, Number(expires)));
+  const actual = Buffer.from(token);
+  return actual.length === expected.length && timingSafeEqual(actual, expected) ? bookingId : null;
+}

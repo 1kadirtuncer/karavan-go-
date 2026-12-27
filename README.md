@@ -54,6 +54,16 @@ Yalnızca tamamlanan kiralamanın kiracısı, o kiralama için bir kez 1-5 puan 
 tetikleyicisi). İlan ve sahip ortalamaları veritabanında güncellenir. Sahip her yoruma bir kez yanıt verir;
 yorum ve yanıt sonradan düzenlenemez, yayından kaldırma ekranı yoktur.
 
+## Kamp alanları ve indirim kartı
+
+Yönetici `/yonetim/kamp-alanlari` ekranından kamp alanı ekler, fotoğraf yükler, yayınlar ve üye olan işletmeyi
+e-postasıyla atar. Kiracının kartı (`/kamp-karti`) yalnızca araç teslim alınmış ve kiralama günleri içindeyken açılır;
+QR kodu 60 saniyede bir yenilenir. İşletme `/dogrulama` ekranında QR veya araç numarasıyla kontrol eder; aynı kiralama
+bir kamp alanında günde bir kez kaydedilir. İndirim işletmede uygulanır, platform bu parayı tahsil etmez.
+
+Harita karoları varsayılan olarak `tile.openstreetmap.org` adresinden gelir. Canlıda kullanım koşulları uygun bir
+sağlayıcının adresi web derlemesinde `NEXT_PUBLIC_MAP_TILES` ile verilmelidir.
+
 ## Denetim
 
 ```bash
