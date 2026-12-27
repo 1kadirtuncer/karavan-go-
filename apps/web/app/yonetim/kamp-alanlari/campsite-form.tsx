@@ -70,37 +70,37 @@ export function CampsiteForm({ site }: { site?: AdminCampsite }) {
           </>
         )}
       </Form>
-        {saved && (
-          <p className="notice" role="status">
-            Kaydedildi.
-          </p>
-        )}
-      </>
-    );
-  }
+      {saved && (
+        <p className="notice" role="status">
+          Kaydedildi.
+        </p>
+      )}
+    </>
+  );
+}
 
-  export function OperatorForm({ site }: { site: AdminCampsite }) {
-    const router = useRouter();
-    return (
-      <Form
-        button="İşletme hesabını kaydet"
-        submit={async (data) => {
-          const res = await api("POST", `/admin/campsites/${site.id}/operator`, { email: data.get("email") });
-          if (!res.ok) return res.error;
-          router.refresh();
-          return null;
-        }}
-      >
-        {(error) => (
-          <Field
-            label="İşletmenin üyelik e-postası"
-            name="email"
-            type="email"
-            defaultValue={site.operatorEmail ?? ""}
-            hint="Bu üye doğrulama ekranını kullanır. Boş bırakırsanız görev kaldırılır."
-            error={error}
-          />
-        )}
-      </Form>
-    );
-  }
+export function OperatorForm({ site }: { site: AdminCampsite }) {
+  const router = useRouter();
+  return (
+    <Form
+      button="İşletme hesabını kaydet"
+      submit={async (data) => {
+        const res = await api("POST", `/admin/campsites/${site.id}/operator`, { email: data.get("email") });
+        if (!res.ok) return res.error;
+        router.refresh();
+        return null;
+      }}
+    >
+      {(error) => (
+        <Field
+          label="İşletmenin üyelik e-postası"
+          name="email"
+          type="email"
+          defaultValue={site.operatorEmail ?? ""}
+          hint="Bu üye doğrulama ekranını kullanır. Boş bırakırsanız görev kaldırılır."
+          error={error}
+        />
+      )}
+    </Form>
+  );
+}
