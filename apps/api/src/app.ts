@@ -7,6 +7,7 @@ import type { Context } from "./context";
 import { AppError } from "./lib/errors";
 import { MAX_UPLOAD_BYTES } from "./lib/uploads";
 import { adminRoutes } from "./modules/admin/routes";
+import { assistantRoutes } from "./modules/assistant/routes";
 import { authRoutes } from "./modules/auth/routes";
 import { bookingRoutes } from "./modules/bookings/routes";
 import { discountRoutes } from "./modules/campsites/discount";
@@ -78,6 +79,7 @@ export async function buildApp(ctx: Context) {
       await reviewRoutes(api, ctx);
       await campsiteRoutes(api, ctx);
       await discountRoutes(api, ctx);
+      await assistantRoutes(api, ctx);
     },
     { prefix: "/api/v1" },
   );

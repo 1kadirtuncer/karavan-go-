@@ -40,6 +40,7 @@ beforeAll(async () => {
     limit: () => {},
     storage: diskStorage(dir),
     payments: provider,
+    assistant: null,
   };
   app = await buildApp(ctx);
 });

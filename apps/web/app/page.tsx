@@ -15,6 +15,9 @@ export default async function Home() {
           <Link href="/ilanlar" className="button">
             Karavanları gör
           </Link>
+          <Link href="/asistan" className="button secondary">
+            Asistana sor
+          </Link>
           <Link href={me ? "/karavanlarim" : "/kayit"} className="button secondary">
             Karavanını kiraya ver
           </Link>

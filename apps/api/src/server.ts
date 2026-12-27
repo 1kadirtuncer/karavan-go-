@@ -1,6 +1,7 @@
 import { createDb } from "@karavan/db";
 import { buildApp } from "./app";
 import { loadConfig } from "./config";
+import { claudeModel } from "./integrations/assistant";
 import { consoleMessenger } from "./integrations/messenger";
 import { iyzicoProvider } from "./integrations/payments/iyzico";
 import { testProvider } from "./integrations/payments/test";
@@ -14,6 +15,7 @@ const payments =
   config.PAYMENT_DRIVER === "iyzico"
     ? iyzicoProvider({ apiKey: config.IYZICO_API_KEY!, secretKey: config.IYZICO_SECRET_KEY!, baseUrl: config.IYZICO_BASE_URL })
     : testProvider(config.WEB_URL);
+const assistantKey = config.ASSISTANT_API_KEY || config.ANTHROPIC_API_KEY;
 const ctx = {
   config,
   db,
@@ -21,6 +23,7 @@ const ctx = {
   limit: createLimiter(),
   storage: diskStorage(config.STORAGE_DIR),
   payments,
+  assistant: assistantKey ? claudeModel({ apiKey: assistantKey, model: config.ASSISTANT_MODEL }) : null,
 };
 const app = await buildApp(ctx);
 

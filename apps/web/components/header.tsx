@@ -19,6 +19,7 @@ export async function Header() {
       <nav>
         <Link href="/ilanlar">İlanlar</Link>
         <Link href="/kamp-alanlari">Kamp alanları</Link>
+        <Link href="/asistan">Asistan</Link>
         {me ? (
           <>
             <Link href="/kiralamalarim">Kiralamalar</Link>

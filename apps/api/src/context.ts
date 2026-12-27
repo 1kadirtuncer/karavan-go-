@@ -1,5 +1,6 @@
 import type { Db } from "@karavan/db";
 import type { Config } from "./config";
+import type { AssistantModel } from "./integrations/assistant";
 import type { Messenger } from "./integrations/messenger";
 import type { PaymentProvider } from "./integrations/payments/types";
 import type { Storage } from "./integrations/storage";
@@ -12,4 +13,6 @@ export interface Context {
   limit: Limiter;
   storage: Storage;
   payments: PaymentProvider;
+  /** Anahtar tanımlı değilse null */
+  assistant: AssistantModel | null;
 }

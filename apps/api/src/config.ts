@@ -17,6 +17,12 @@ const schema = z
     IYZICO_API_KEY: z.string().optional(),
     IYZICO_SECRET_KEY: z.string().optional(),
     IYZICO_BASE_URL: z.url().default("https://sandbox-api.iyzipay.com"),
+    /** Yapay zeka asistanının anahtarı. Boşsa ANTHROPIC_API_KEY kullanılır; ikisi de yoksa asistan kapalıdır. */
+    ASSISTANT_API_KEY: z.string().optional(),
+    ANTHROPIC_API_KEY: z.string().optional(),
+    ASSISTANT_MODEL: z.string().default("claude-opus-5-6"),
+    /** Bütün kullanıcıların toplam günlük mesaj tavanı; maliyeti sınırlar. */
+    ASSISTANT_DAILY_LIMIT: z.coerce.number().int().positive().default(1000),
     /** Fotoğraf ve belgelerin yazıldığı klasör */
     STORAGE_DIR: z.string().default(fileURLToPath(new URL("../../../.storage", import.meta.url))),
   })

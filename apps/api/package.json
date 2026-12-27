@@ -12,6 +12,7 @@
     "admin:grant": "tsx --env-file-if-exists=../../.env src/grant-admin.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fastify/cookie": "^11.1.0",
     "@fastify/multipart": "^10.1.10",
     "@fastify/websocket": "^11.3.8",

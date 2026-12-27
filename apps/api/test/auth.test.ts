@@ -27,6 +27,7 @@ beforeAll(async () => {
     limit: createLimiter(() => clock),
     storage: diskStorage("/tmp/karavan-auth-test"),
     payments: testProvider("http://localhost:3000"),
+    assistant: null,
   });
 });
 afterAll(async () => {

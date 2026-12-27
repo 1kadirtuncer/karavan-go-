@@ -3,7 +3,8 @@
 Sahibinden karavan kiralama pazaryeri. Hazır olanlar: **1. modül** (veritabanı şeması, üyelik) ve **2. modül** (karavan kaydı, belge ve yönetici onayı,
 araç numarası, ilan, fotoğraf, takvim, arama) ve **3. modül** (sahip profili, canlı sohbet, yanıt süresi) ve **4. modül** (kiralama, "Paran Güvende" ödeme,
 teslim kodu, itiraz, iade). 4. modül yalnızca deneme ödeme sürücüsüyle denendi; iyzico sürücüsü yazıldı ama
-sandbox hesabıyla çalıştırılmadı.
+sandbox hesabıyla çalıştırılmadı. **5. modül** (yorum ve puan), **6. modül** (kamp alanları, indirim kartı) ve **7. modül**
+(yapay zeka asistanı) de hazır.
 
 ## Çalıştırma
 
@@ -64,6 +65,23 @@ bir kamp alanında günde bir kez kaydedilir. İndirim işletmede uygulanır, pl
 Harita karoları varsayılan olarak `tile.openstreetmap.org` adresinden gelir. Canlıda kullanım koşulları uygun bir
 sağlayıcının adresi web derlemesinde `NEXT_PUBLIC_MAP_TILES` ile verilmelidir.
 
+## Yapay zeka asistanı
+
+`/asistan` sayfasındaki Türkçe asistan Claude API'sini kullanır. API sunucusuna `ASSISTANT_API_KEY` (veya
+`ANTHROPIC_API_KEY`) verilmezse sayfa "kapalı" görünür. Ayarlar:
+
+| Değişken | Varsayılan | Anlamı |
+| --- | --- | --- |
+| `ASSISTANT_MODEL` | `claude-opus-5-6` | Model adı. Bu model 30 gün veri saklama gerektirir |
+| `ASSISTANT_DAILY_LIMIT` | `1000` | Bütün kullanıcıların toplam günlük mesajı |
+
+Kişi başı sınır ziyaretçide günde 10, üyede 50 mesajdır. Asistan veritabanına doğrudan erişmez; yalnızca ilan arama,
+kamp alanı arama, onaylı kural metinleri (`apps/api/src/modules/assistant/knowledge.ts`) ve ilan kartı gösterme
+araçlarını çağırabilir. Kurallar (ödeme, iptal, ehliyet) değişirse bu metinler de güncellenmelidir. Model güvenlik
+süzgeci yüzünden bir isteği geri çevirirse API aynı çağrıda yedek modeli dener (`fallbacks`).
+
+Asistan henüz gerçek modelle denenmedi; testler sahte modelle çalışır.
+
 ## Denetim
 
 ```bash
@@ -90,6 +108,9 @@ API, `NODE_ENV=production` iken geliştirme ayarlarıyla **bilerek açılmaz**. 
 - [ ] SMS ve e-posta sağlayıcısı (`apps/api/src/integrations/messenger.ts` arayüzünü uygular)
 - [ ] Hukukçunun yazdığı üyelik sözleşmesi ve aydınlatma metni (sayfalar şu an boş; `CONSENT_VERSIONS` güncellenmeli)
 - [ ] Aydınlatma metni, sohbet mesajlarının saklanma süresini de kapsamalı
+- [ ] Aydınlatma metni ve açık rıza, asistan yazışmalarının yurt dışındaki Anthropic'e aktarılmasını (KVKK m.9) kapsamalı;
+      asistan sohbetlerinin silinme süresi belirlenmeli
+- [ ] Asistanı gerçek anahtarla deneyip Türkçe yanıt kalitesine ve maliyete bakmak
 - [ ] iyzico sandbox'ta uçtan uca deneme: alt üye, ödeme formu, onay, kısmi iade, aktarım raporu
 - [ ] iyzico'dan yazılı teyit: alt üye payının tutarın %100'ü olması, kısmi iadede alt üye payının davranışı
 - [ ] Şirket sahibi karavan sahipleri için alt üye türleri (şu an yalnızca bireysel)
