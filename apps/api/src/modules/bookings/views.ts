@@ -12,6 +12,7 @@ import type { Context } from "../../context";
 import { handoverCode } from "../../lib/crypto";
 import type { User } from "../auth/sessions";
 import { displayName, photoUrl } from "../listings/views";
+import { toReview } from "../reviews/views";
 import { type Booking, livePayment, refundTotals, type Tx } from "./settle";
 
 export const bookingPhotoUrl = (bookingId: string, key: string) =>
@@ -61,13 +62,15 @@ export async function summaries(ctx: Context, user: User, rows: Booking[]): Prom
 /** Hangi işlemlerin yapılabileceği tek yerde belirlenir; API uçları da bunu kullanır. */
 export async function bookingState(db: Db | Tx, user: User, booking: Booking, now = new Date()) {
   const role: BookingRole = booking.ownerId === user.id ? "owner" : "renter";
-  const [payment, handovers, disputes] = await Promise.all([
+  const [payment, handovers, disputes, reviews] = await Promise.all([
     livePayment(db, booking.id),
     db.select().from(s.handovers).where(eq(s.handovers.bookingId, booking.id)),
     db.select().from(s.disputes).where(eq(s.disputes.bookingId, booking.id)).orderBy(s.disputes.createdAt),
+    db.select().from(s.reviews).where(eq(s.reviews.bookingId, booking.id)),
   ]);
   const pickup = handovers.find((h) => h.kind === "pickup");
   const dispute = disputes.at(-1);
+  const review = reviews[0];
   const day = today(now);
   const { status } = booking;
   const disputeWindow =
@@ -92,13 +95,15 @@ export async function bookingState(db: Db | Tx, user: User, booking: Booking, no
       | "pickup"
       | "return"
     )[],
+    review: role === "renter" && status === "completed" && !review,
+    reply: role === "owner" && !!review && review.ownerReply === null,
   };
-  return { role, payment, handovers, pickup, dispute, actions };
+  return { role, payment, handovers, pickup, dispute, review, actions };
 }
 
 export async function detail(ctx: Context, user: User, booking: Booking): Promise<BookingDetail> {
   const [summary] = await summaries(ctx, user, [booking]);
-  const { role, payment, handovers, dispute, actions } = await bookingState(ctx.db, user, booking);
+  const { role, payment, handovers, dispute, review, actions } = await bookingState(ctx.db, user, booking);
   const otherId = role === "owner" ? booking.renterId : booking.ownerId;
   const [other] = await ctx.db.select().from(s.users).where(eq(s.users.id, otherId));
   const paid = payment && payment.status !== "pending";
@@ -142,6 +147,7 @@ export async function detail(ctx: Context, user: User, booking: Booking): Promis
           evidence: dispute.evidenceKeys.map((k) => bookingPhotoUrl(booking.id, k)),
         }
       : null,
+    review: review ? toReview(review, role === "renter" ? user : other!) : null,
     actions,
     refundIfCancelled:
       actions.cancel && booking.status === "confirmed" && payment?.status === "held"

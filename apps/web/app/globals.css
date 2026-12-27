@@ -155,3 +155,8 @@ button.link:disabled { opacity: 0.4; cursor: default; }
 .chat form .button { width: auto; }
 .code { font-size: 2rem; font-weight: 700; letter-spacing: 0.3em; }
 .card p.code { color: var(--ink); }
+
+.stars { color: #c77d00; letter-spacing: 0.1em; }
+.reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
+.reviews p { margin: 0 0 0.3rem; }
+blockquote { margin: 0.6rem 0 0; padding-left: 0.9rem; border-left: 3px solid var(--line); }

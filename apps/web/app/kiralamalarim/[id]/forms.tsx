@@ -1,8 +1,8 @@
 "use client";
 
-import { formatTL } from "@karavan/shared";
+import { formatTL, stars } from "@karavan/shared";
 import { useRouter } from "next/navigation";
-import { Field, Form, TextArea } from "@/components/form";
+import { Field, Form, Select, TextArea } from "@/components/form";
 import { api } from "@/lib/api";
 
 export function PaymentForm({ id, amount }: { id: string; amount: number }) {
@@ -66,6 +66,51 @@ export function DisputeForm({ id }: { id: string }) {
       }}
     >
       {(error) => <TextArea label="Sorunu anlatın" name="reason" error={error} />}
+    </Form>
+  );
+}
+
+export function ReviewForm({ id }: { id: string }) {
+  const router = useRouter();
+  return (
+    <Form
+      button="Yorumu gönder"
+      submit={async (data) => {
+        const res = await api("POST", `/bookings/${id}/review`, Object.fromEntries(data));
+        if (!res.ok) return res.error;
+        router.refresh();
+        return null;
+      }}
+    >
+      {(error) => (
+        <>
+          <Select
+            label="Puanınız"
+            name="rating"
+            empty="Seçin"
+            options={[5, 4, 3, 2, 1].map((n) => [String(n), `${stars(n)} (${n})`] as const)}
+            error={error}
+          />
+          <TextArea label="Yorumunuz" name="comment" maxLength={2000} error={error} />
+        </>
+      )}
+    </Form>
+  );
+}
+
+export function ReplyForm({ reviewId }: { reviewId: string }) {
+  const router = useRouter();
+  return (
+    <Form
+      button="Yanıtla"
+      submit={async (data) => {
+        const res = await api("POST", `/reviews/${reviewId}/reply`, { reply: data.get("reply") });
+        if (!res.ok) return res.error;
+        router.refresh();
+        return null;
+      }}
+    >
+      {(error) => <TextArea label="Yanıtınız" name="reply" maxLength={1000} error={error} />}
     </Form>
   );
 }

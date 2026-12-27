@@ -4,12 +4,14 @@ import {
   formatTL,
   FUELS,
   type ListingDetail,
+  type ReviewPage,
   TRANSMISSIONS,
   VEHICLE_TYPES,
 } from "@karavan/shared";
 import Link from "next/link";
 import { Action } from "@/components/action";
 import { Calendar } from "@/components/calendar";
+import { rating, Reviews } from "@/components/reviews";
 import { get } from "@/lib/server-api";
 import { getMe } from "@/lib/session";
 import { ContactForm } from "./contact-form";
@@ -17,10 +19,15 @@ import { QuoteBox } from "./quote-box";
 
 export default async function Page({ params, searchParams }: PageProps<"/ilan/[id]">) {
   const { id } = await params;
-  const { from, to } = await searchParams;
+  const { from, to, yorum } = await searchParams;
   const path = encodeURIComponent(id);
   const listing = await get<ListingDetail>(`/listings/${path}`);
-  const [calendar, me] = await Promise.all([get<CalendarEntry[]>(`/listings/${path}/calendar`), getMe()]);
+  const reviewsPage = Math.max(1, Number.parseInt(String(yorum), 10) || 1);
+  const [calendar, reviews, me] = await Promise.all([
+    get<CalendarEntry[]>(`/listings/${path}/calendar`),
+    get<ReviewPage>(`/listings/${path}/reviews?page=${reviewsPage}`),
+    getMe(),
+  ]);
   const { specs } = listing;
   const rows = [
     ["Araç", `${listing.brand} ${listing.model}, ${listing.modelYear}`],
@@ -44,6 +51,9 @@ export default async function Page({ params, searchParams }: PageProps<"/ilan/[i
         {listing.city}
       </p>
       <h1>{listing.title}</h1>
+      <p className="meta">
+        <a href="#yorumlar">{rating(listing.ratingAverage, listing.ratingCount)}</a>
+      </p>
       <div className="gallery">
         {listing.photos.map((p, i) => (
           <a key={p.id} href={p.url} target="_blank">
@@ -84,6 +94,11 @@ export default async function Page({ params, searchParams }: PageProps<"/ilan/[i
           <section>
             <h2>Müsaitlik</h2>
             <Calendar entries={calendar} />
+          </section>
+          <section id="yorumlar">
+            <h2>Yorumlar</h2>
+            <p>{rating(listing.ratingAverage, listing.ratingCount)}</p>
+            <Reviews data={reviews} page={reviewsPage} href={(n) => `/ilan/${listing.id}?yorum=${n}#yorumlar`} />
           </section>
         </div>
         <aside className="stack">

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addDays, isDate, nightsBetween } from "./dates";
+import type { Review } from "./review";
 import type { BookingStatus, PaymentStatus } from "./states";
 
 /** Sahibin talebi yanıtlama ve kiracının ödeme süresi */
@@ -128,6 +129,7 @@ export interface BookingDetail extends BookingSummary {
     decisionNote: string | null;
     evidence: string[];
   } | null;
+  review: Review | null;
   /** Şu an yapılabilecek işlemler; sunucu belirler. */
   actions: {
     accept: boolean;
@@ -137,6 +139,8 @@ export interface BookingDetail extends BookingSummary {
     return: boolean;
     dispute: boolean;
     addPhoto: ("pickup" | "return")[];
+    review: boolean;
+    reply: boolean;
   };
   /** İptal edilirse kiracıya dönecek tutar; ödeme yoksa null */
   refundIfCancelled: number | null;

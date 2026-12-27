@@ -1,5 +1,6 @@
 import { formatTL, type ListingCard as Card, VEHICLE_TYPES } from "@karavan/shared";
 import Link from "next/link";
+import { rating } from "./reviews";
 
 export function ListingCard({ item, query = "" }: { item: Card; query?: string }) {
   return (
@@ -16,7 +17,7 @@ export function ListingCard({ item, query = "" }: { item: Card; query?: string }
             {item.distanceKm ? ` · merkeze ${item.distanceKm} km` : ""} · {item.beds} yatak
           </p>
           <p className="meta">
-            {item.ratingCount ? `★ ${item.ratingAverage?.toLocaleString("tr-TR")} (${item.ratingCount} yorum)` : "Henüz yorum yok"}
+            {rating(item.ratingAverage, item.ratingCount)}
           </p>
           <p>
             <strong>{formatTL(item.dailyPrice)}</strong> / gün

@@ -10,11 +10,12 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Action } from "@/components/action";
+import { Stars } from "@/components/reviews";
 import { Upload } from "@/components/upload";
 import { formatMoment } from "@/lib/moment";
 import { get } from "@/lib/server-api";
 import { requireMe } from "@/lib/session";
-import { DisputeForm, HandoverForm, PaymentForm } from "./forms";
+import { DisputeForm, HandoverForm, PaymentForm, ReplyForm, ReviewForm } from "./forms";
 
 export const metadata: Metadata = { title: "Kiralama" };
 
@@ -195,6 +196,30 @@ export default async function Page({ params }: PageProps<"/kiralamalarim/[id]">)
           <p className="hint">İtiraz açıkken ödeme sahibine onaylanmaz. Kararı yönetici verir.</p>
           <DisputeForm id={b.id} />
         </details>
+      )}
+
+      {actions.review && (
+        <section className="card">
+          <h2>Kiralamayı değerlendirin</h2>
+          <p className="hint">Yorumunuz ilanda ve sahibin profilinde adınızla (soyadınızın baş harfiyle) görünür, sonradan değiştirilemez.</p>
+          <ReviewForm id={b.id} />
+        </section>
+      )}
+      {b.review && (
+        <section className="card">
+          <h2>{owner ? "Kiracının yorumu" : "Yorumunuz"}</h2>
+          <p>
+            <Stars value={b.review.rating} />
+          </p>
+          <p className="pre">{b.review.comment}</p>
+          {b.review.reply && (
+            <blockquote>
+              <strong>Sahibin yanıtı</strong>
+              <p className="pre">{b.review.reply}</p>
+            </blockquote>
+          )}
+          {actions.reply && <ReplyForm reviewId={b.review.id} />}
+        </section>
       )}
 
       {actions.cancel && (

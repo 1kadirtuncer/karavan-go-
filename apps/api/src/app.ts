@@ -13,6 +13,7 @@ import { chatRoutes } from "./modules/chat/routes";
 import { listingRoutes } from "./modules/listings/routes";
 import { ownerRoutes } from "./modules/owners/routes";
 import { PROVIDER_PATHS, paymentRoutes } from "./modules/payments/routes";
+import { reviewRoutes } from "./modules/reviews/routes";
 import { userRoutes } from "./modules/users/routes";
 import { vehicleRoutes } from "./modules/vehicles/routes";
 
@@ -72,6 +73,7 @@ export async function buildApp(ctx: Context) {
       await chatRoutes(api, ctx);
       await bookingRoutes(api, ctx);
       await paymentRoutes(api, ctx);
+      await reviewRoutes(api, ctx);
     },
     { prefix: "/api/v1" },
   );

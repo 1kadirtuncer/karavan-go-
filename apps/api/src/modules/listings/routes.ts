@@ -21,6 +21,7 @@ import { idParam, notFound } from "../../lib/params";
 import { processPhoto, readUpload } from "../../lib/uploads";
 import { parse } from "../../lib/validate";
 import { currentUser, requireUser, type User } from "../auth/sessions";
+import { reviewPage } from "../reviews/views";
 import { ownVehicle } from "../vehicles/routes";
 import { search, visible } from "./search";
 import { loadListing, parsePeriod, toDetail, toPeriod } from "./views";
@@ -87,6 +88,11 @@ export async function listingRoutes(app: FastifyInstance, ctx: Context) {
   app.get("/listings/:id", async (request) => {
     const viewer = await currentUser(ctx, request);
     return toDetail(ctx, await readable(idParam(request.params), viewer), viewer);
+  });
+
+  app.get("/listings/:id/reviews", async (request) => {
+    const row = await readable(idParam(request.params), await currentUser(ctx, request));
+    return reviewPage(ctx, { listingId: row.l.id }, request.query);
   });
 
   app.post("/listings", async (request, reply) => {

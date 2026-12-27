@@ -48,6 +48,12 @@ Süre aşımı, teslimden 24 saat sonraki onay, iade denemeleri ve aktarım taki
 Kurallar: sahip 24 saatte yanıtlar, kiracı kabulden sonra 24 saatte öder. Kiracı iptalinde teslime 7 günden fazla
 varsa tam, 2-7 gün kala yarı iade; daha sonra iade yok. Sahip iptalinde her zaman tam iade.
 
+## Yorum ve puan
+
+Yalnızca tamamlanan kiralamanın kiracısı, o kiralama için bir kez 1-5 puan ve yorum yazar (API ve veritabanı
+tetikleyicisi). İlan ve sahip ortalamaları veritabanında güncellenir. Sahip her yoruma bir kez yanıt verir;
+yorum ve yanıt sonradan düzenlenemez, yayından kaldırma ekranı yoktur.
+
 ## Denetim
 
 ```bash

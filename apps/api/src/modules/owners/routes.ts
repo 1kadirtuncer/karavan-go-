@@ -1,12 +1,13 @@
 import { and, eq, or, schema as s, sql } from "@karavan/db";
 import { ownerBioSchema, type OwnerProfile, searchSchema } from "@karavan/shared";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Context } from "../../context";
 import { idParam, notFound } from "../../lib/params";
 import { parse } from "../../lib/validate";
 import { currentUser, requireUser } from "../auth/sessions";
 import { search } from "../listings/search";
 import { displayName } from "../listings/views";
+import { reviewPage } from "../reviews/views";
 
 /** İlk mesaj ile sahibin ilk yanıtı arasındaki sürenin son 90 günlük ortancası (dakika). */
 async function responseMinutes(ctx: Context, ownerId: string) {
@@ -23,7 +24,8 @@ async function responseMinutes(ctx: Context, ownerId: string) {
 }
 
 export async function ownerRoutes(app: FastifyInstance, ctx: Context) {
-  app.get("/owners/:id", async (request): Promise<OwnerProfile> => {
+  /** İlanı olmayan üyenin profili yalnızca kendisine, sohbet ettiği kişiye ve yöneticiye açıktır. */
+  async function readableOwner(request: FastifyRequest) {
     const id = idParam(request.params);
     const viewer = await currentUser(ctx, request);
     const [row] = await ctx.db
@@ -34,7 +36,6 @@ export async function ownerRoutes(app: FastifyInstance, ctx: Context) {
     if (!row || row.u.suspendedAt) throw notFound();
 
     const { items } = await search(ctx, parse(searchSchema, {}), { ownerId: id });
-    // İlanı olmayan üyenin profili yalnızca kendisine, sohbet ettiği kişiye ve yöneticiye açıktır.
     if (!items.length && viewer?.id !== id && viewer?.role !== "admin") {
       const talked = viewer
         ? await ctx.db
@@ -51,7 +52,16 @@ export async function ownerRoutes(app: FastifyInstance, ctx: Context) {
       if (!talked.length) throw notFound();
     }
 
-    const { u, o } = row;
+    return { id, u: row.u, o: row.o, items };
+  }
+
+  app.get("/owners/:id/reviews", async (request) => {
+    const { id } = await readableOwner(request);
+    return reviewPage(ctx, { ownerId: id }, request.query);
+  });
+
+  app.get("/owners/:id", async (request): Promise<OwnerProfile> => {
+    const { id, u, o, items } = await readableOwner(request);
     return {
       id: u.id,
       name: displayName(u),
