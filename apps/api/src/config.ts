@@ -11,7 +11,17 @@ const schema = z
     API_HOST: z.string().default("127.0.0.1"),
     WEB_URL: z.url().default("http://localhost:3000"),
     APP_SECRET: z.string().min(16).default(DEV_SECRET),
-    MESSAGE_DRIVER: z.enum(["console"]).default("console"),
+    /** "live": SMS Netgsm, e-posta SMTP ile gider. */
+    MESSAGE_DRIVER: z.enum(["console", "live"]).default("console"),
+    NETGSM_USERCODE: z.string().optional(),
+    NETGSM_PASSWORD: z.string().optional(),
+    /** Netgsm'de onaylanmış gönderici adı */
+    NETGSM_HEADER: z.string().optional(),
+    /** smtps://kullanici:parola@sunucu:465 */
+    SMTP_URL: z.string().optional(),
+    MAIL_FROM: z.string().optional(),
+    /** X-Forwarded-For başlığına güvenilen vekiller */
+    TRUST_PROXY: z.string().default("loopback"),
     /** "test": para hareketi olmayan deneme sürücüsü. */
     PAYMENT_DRIVER: z.enum(["test", "iyzico"]).default("test"),
     IYZICO_API_KEY: z.string().optional(),
@@ -30,7 +40,15 @@ const schema = z
     if (env.PAYMENT_DRIVER === "iyzico" && !(env.IYZICO_API_KEY && env.IYZICO_SECRET_KEY)) {
       ctx.addIssue({ code: "custom", path: ["IYZICO_API_KEY"], message: "iyzico için API ve gizli anahtar gerekir." });
     }
+    if (env.MESSAGE_DRIVER === "live") {
+      for (const key of ["NETGSM_USERCODE", "NETGSM_PASSWORD", "NETGSM_HEADER", "SMTP_URL", "MAIL_FROM"] as const) {
+        if (!env[key]) ctx.addIssue({ code: "custom", path: [key], message: `Canlı ileti gönderimi için ${key} gerekir.` });
+      }
+    }
     if (env.NODE_ENV !== "production") return;
+    if (!env.WEB_URL.startsWith("https://")) {
+      ctx.addIssue({ code: "custom", path: ["WEB_URL"], message: "Canlıda site adresi https ile başlamalıdır." });
+    }
     if (env.APP_SECRET === DEV_SECRET || env.APP_SECRET.length < 32) {
       ctx.addIssue({ code: "custom", path: ["APP_SECRET"], message: "Canlıda en az 32 karakterlik gizli anahtar gerekir." });
     }
@@ -38,7 +56,7 @@ const schema = z
       ctx.addIssue({
         code: "custom",
         path: ["MESSAGE_DRIVER"],
-        message: "Canlıda SMS ve e-posta sağlayıcısı gerekir; henüz bağlanmadı.",
+        message: "Canlıda MESSAGE_DRIVER=live olmalıdır.",
       });
     }
     if (env.PAYMENT_DRIVER === "test") {

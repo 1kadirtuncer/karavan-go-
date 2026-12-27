@@ -1,6 +1,7 @@
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
 import websocket from "@fastify/websocket";
+import { sql } from "@karavan/db";
 import type { ApiError } from "@karavan/shared";
 import Fastify, { type FastifyError } from "fastify";
 import type { Context } from "./context";
@@ -23,8 +24,8 @@ import { vehicleRoutes } from "./modules/vehicles/routes";
 export async function buildApp(ctx: Context) {
   const app = Fastify({
     logger: ctx.config.NODE_ENV === "test" ? false : { level: "info" },
-    // Web sunucusu aynı makineden bağlanır ve gerçek istemci adresini iletir.
-    trustProxy: "loopback",
+    // Ters vekil gerçek istemci adresini iletir; yalnızca tanınan adreslerden gelen başlığa güvenilir.
+    trustProxy: ctx.config.TRUST_PROXY.split(","),
     bodyLimit: 100 * 1024,
   });
   await app.register(cookie);
@@ -64,7 +65,11 @@ export async function buildApp(ctx: Context) {
     return reply.code(500).send(body("internal", "Bir şeyler ters gitti. Lütfen yeniden deneyin."));
   });
 
-  app.get("/api/v1/health", async () => ({ ok: true }));
+  // İzleme aracı bunu yoklar; veritabanına ulaşılamıyorsa 500 döner.
+  app.get("/api/v1/health", async () => {
+    await ctx.db.execute(sql`select 1`);
+    return { ok: true };
+  });
   await app.register(
     async (api) => {
       await authRoutes(api, ctx);

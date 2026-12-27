@@ -92,4 +92,4 @@ export interface ApiError {
 }
 
 /** Metin değişince sürüm artırılır; üyenin hangi metni onayladığı saklanır. */
-export const CONSENT_VERSIONS = { terms: "taslak-1", privacyNotice: "taslak-1" } as const;
+export const CONSENT_VERSIONS = { terms: "taslak-2", privacyNotice: "taslak-2" } as const;

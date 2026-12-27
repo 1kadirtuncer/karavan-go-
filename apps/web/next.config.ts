@@ -13,6 +13,8 @@ const config: NextConfig = {
       headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },
+        // Başka sitede çerçeveye alınamaz; formlar ve temel adres dışarı yönlendirilemez.
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       ],
     },

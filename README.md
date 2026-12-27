@@ -4,7 +4,7 @@ Sahibinden karavan kiralama pazaryeri. Hazır olanlar: **1. modül** (veritaban�
 araç numarası, ilan, fotoğraf, takvim, arama) ve **3. modül** (sahip profili, canlı sohbet, yanıt süresi) ve **4. modül** (kiralama, "Paran Güvende" ödeme,
 teslim kodu, itiraz, iade). 4. modül yalnızca deneme ödeme sürücüsüyle denendi; iyzico sürücüsü yazıldı ama
 sandbox hesabıyla çalıştırılmadı. **5. modül** (yorum ve puan), **6. modül** (kamp alanları, indirim kartı) ve **7. modül**
-(yapay zeka asistanı) de hazır.
+(yapay zeka asistanı) ve **8. modül** (yayın hazırlığı) de hazır.
 
 ## Çalıştırma
 
@@ -101,21 +101,18 @@ pnpm build
 
 Para alanları kuruş cinsinden tam sayıdır. Tarih aralıklarında bitiş günü dahil değildir.
 
-## Canlıya çıkmadan önce
+## Canlıya alma
 
-API, `NODE_ENV=production` iken geliştirme ayarlarıyla **bilerek açılmaz**. Gerekenler:
+Adım adım rehber: [docs/yayin.md](docs/yayin.md). Kurulum dosyaları `deploy/` klasöründedir. API,
+`NODE_ENV=production` iken geliştirme ayarlarıyla **bilerek açılmaz**.
 
-- [ ] SMS ve e-posta sağlayıcısı (`apps/api/src/integrations/messenger.ts` arayüzünü uygular)
-- [ ] Hukukçunun yazdığı üyelik sözleşmesi ve aydınlatma metni (sayfalar şu an boş; `CONSENT_VERSIONS` güncellenmeli)
-- [ ] Aydınlatma metni, sohbet mesajlarının saklanma süresini de kapsamalı
-- [ ] Aydınlatma metni ve açık rıza, asistan yazışmalarının yurt dışındaki Anthropic'e aktarılmasını (KVKK m.9) kapsamalı;
-      asistan sohbetlerinin silinme süresi belirlenmeli
-- [ ] Asistanı gerçek anahtarla deneyip Türkçe yanıt kalitesine ve maliyete bakmak
-- [ ] iyzico sandbox'ta uçtan uca deneme: alt üye, ödeme formu, onay, kısmi iade, aktarım raporu
-- [ ] iyzico'dan yazılı teyit: alt üye payının tutarın %100'ü olması, kısmi iadede alt üye payının davranışı
-- [ ] Şirket sahibi karavan sahipleri için alt üye türleri (şu an yalnızca bireysel)
-- [ ] Kiracı ehliyeti yalnızca beyanla alınıyor; belge doğrulaması istenirse eklenmeli
-- [ ] `STORAGE_DIR` yedeklenen bir diske ayarlanmalı; kimlik ve ruhsat dosyaları için saklama ve silme süresi belirlenmeli
-- [ ] `APP_SECRET` için rastgele değer (IBAN'lar bununla şifrelenir; kaybolur veya değişirse okunamaz)
-- [ ] `deploy/Caddyfile` benzeri, `X-Forwarded-For` başlığını kendisi yazan bir ters vekil
-- [ ] İstek sınırları bellekte tutulur; birden fazla API sunucusu gerekirse ortak depoya taşınmalı
+Bilinen eksikler:
+
+- iyzico sandbox'ta uçtan uca denenmedi; Netgsm ve SMTP gerçek hesapla denenmedi
+- Asistan gerçek modelle denenmedi
+- Yasal metinler taslaktır; hukukçu onayı gerekir
+- Şirket sahibi karavan sahipleri için alt üye türleri yok (yalnızca bireysel)
+- Kiracı ehliyeti yalnızca beyanla alınıyor
+- Uygulamada hesap silme ekranı yok; KVKK başvuruları elle yanıtlanır
+- Kimlik ve ruhsat dosyaları için otomatik silme yok; süre hukukçuyla belirlenmeli
+- İstek sınırları bellekte; birden fazla API sunucusu gerekirse ortak depoya taşınmalı
