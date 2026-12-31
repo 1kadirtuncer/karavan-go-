@@ -56,7 +56,7 @@ export async function sendPhoneCode(ctx: Context, userId: string): Promise<void>
     });
     return user.phone;
   });
-  await ctx.messenger.sms(phone, `Karavan doğrulama kodunuz: ${code}. ${CODE_MINUTES} dakika geçerlidir. Kimseyle paylaşmayın.`);
+  await ctx.messenger.sms(phone, `Karavan Go doğrulama kodunuz: ${code}. ${CODE_MINUTES} dakika geçerlidir. Kimseyle paylaşmayın.`);
 }
 
 export async function verifyPhoneCode(ctx: Context, user: User, code: string): Promise<User> {

@@ -7,7 +7,7 @@ import "./globals.css";
 const sans = Nunito({ subsets: ["latin", "latin-ext"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: { default: "Karavan — Sahibinden kiralık karavan", template: "%s — Karavan" },
+  title: { default: "Karavan Go — Sahibinden kiralık karavan", template: "%s — Karavan Go" },
   description: "Karavanı doğrudan sahibinden kiralayın. Ödemeniz teslime kadar güvende, platform komisyonu yok.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

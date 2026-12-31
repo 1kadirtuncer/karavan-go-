@@ -107,7 +107,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Context) {
       const link = `${new URL("/parola-yenile", ctx.config.WEB_URL)}#${token}`;
       await ctx.messenger.email(
         user.email,
-        "Karavan parola yenileme",
+        "Karavan Go parola yenileme",
         `Parolanızı yenilemek için ${RESET_MINUTES} dakika içinde bu bağlantıyı açın:\n${link}\nBu isteği siz yapmadıysanız iletiyi dikkate almayın.`,
       );
     })().catch((err) => request.log.error({ err }, "parola yenileme iletisi gönderilemedi"));

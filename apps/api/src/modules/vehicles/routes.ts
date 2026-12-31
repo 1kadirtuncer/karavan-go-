@@ -153,7 +153,7 @@ export async function vehicleRoutes(app: FastifyInstance, ctx: Context) {
 <rect x="2" y="2" width="296" height="116" rx="10" fill="#2f4a2c" stroke="#fff" stroke-width="2"/>
 <g fill="#fff"><path d="M24 34a6 6 0 0 1 6-6h34a22 22 0 0 1 22 22v18H24z"/><rect x="34" y="37" width="18" height="12" rx="2" fill="#2f4a2c"/>
 <circle cx="40" cy="72" r="9" stroke="#2f4a2c" stroke-width="4"/><circle cx="72" cy="72" r="9" stroke="#2f4a2c" stroke-width="4"/>
-<text x="104" y="48" font-family="Arial, sans-serif" font-size="26" font-weight="700">Karavan</text>
+<text x="104" y="48" font-family="Arial, sans-serif" font-size="26" font-weight="700">Karavan Go</text>
 <text x="104" y="92" font-family="Arial, sans-serif" font-size="38" font-weight="700">${v.code}</text></g></svg>`;
     return reply
       .header("content-type", "image/svg+xml")

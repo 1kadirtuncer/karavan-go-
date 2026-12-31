@@ -12,7 +12,7 @@
   --accent: #c2470f;
   --danger: #b3261e;
   --danger-bg: #fde6e2;
-  --header: #0f6b45;
+  --header: #0e4a47;
   --header-ink: #ffffff;
   --footer: #143d2c;
   --star: #e08a00;
@@ -42,8 +42,9 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 2rem 1.
 .header { flex-wrap: wrap; }
 /* Üst şerit ekranın iki kenarına kadar uzanır. */
 .header { background: var(--header); color: var(--header-ink); box-shadow: 0 0 0 100vmax var(--header); clip-path: inset(0 -100vmax); }
-/* Logonun pencere ve tekerlek boşlukları şeridin rengini alır. */
-.header .brand svg { --bg: var(--header); }
+/* Simge şeritle aynı renkte olduğundan ince bir çerçeveyle ayrılır. */
+.header .brand svg { border-radius: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3); }
+.brand .go { color: #ff6a47; }
 .header a:not(.button), .header button.link { color: var(--header-ink); }
 .header .button { background: var(--sun); color: #3a2600; }
 .header .button.secondary { background: transparent; color: var(--header-ink); box-shadow: inset 0 0 0 1px var(--header-ink); }
