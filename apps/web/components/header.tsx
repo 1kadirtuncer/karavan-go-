@@ -18,6 +18,7 @@ export async function Header() {
         <Link href="/ilanlar">İlanlar</Link>
         <Link href="/kamp-alanlari">Kamp alanları</Link>
         <Link href="/asistan">Asistan</Link>
+        <Link href="/nasil-calisir">Nasıl çalışır</Link>
         {me ? (
           <>
             <Link href="/kiralamalarim">Kiralamalar</Link>
@@ -31,8 +32,11 @@ export async function Header() {
           </>
         ) : (
           <>
+            <Link href="/ev-sahibi-ol" className="button small">
+              Ücretsiz ilan ver
+            </Link>
             <Link href="/giris">Giriş yap</Link>
-            <Link href="/kayit" className="button small">
+            <Link href="/kayit" className="button small secondary">
               Üye ol
             </Link>
           </>

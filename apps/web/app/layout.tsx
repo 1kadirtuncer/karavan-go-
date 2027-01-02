@@ -19,8 +19,23 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Header />
         <main>{children}</main>
         <footer>
-          <a href="/uyelik-sozlesmesi">Üyelik sözleşmesi</a>
-          <a href="/aydinlatma-metni">Aydınlatma metni</a>
+          <nav aria-label="Kirala">
+            <strong>Kirala</strong>
+            <a href="/ilanlar">Tüm ilanlar</a>
+            <a href="/kamp-alanlari">Kamp alanları</a>
+            <a href="/asistan">Asistan</a>
+          </nav>
+          <nav aria-label="Kiraya ver">
+            <strong>Kiraya ver</strong>
+            <a href="/ev-sahibi-ol">Ne kadar kazanırım?</a>
+            <a href="/karavanlarim">Karavanlarım</a>
+          </nav>
+          <nav aria-label="Karavan Go">
+            <strong>Karavan Go</strong>
+            <a href="/nasil-calisir">Nasıl çalışır?</a>
+            <a href="/uyelik-sozlesmesi">Üyelik sözleşmesi</a>
+            <a href="/aydinlatma-metni">Aydınlatma metni</a>
+          </nav>
         </footer>
       </body>
     </html>
